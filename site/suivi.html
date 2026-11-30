@@ -1,0 +1,455 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suivi de la semaine · Immolev</title><meta name="robots" content="noindex">
+<link rel="icon" href="/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--encre:#16130f;--ivoire:#f6f3ee;--carte:#fffdfa;--laiton:#a8834a;--doux:#6f675c;--bord:#e6dfd4;--vert:#2e7d4f;--rouge:#b3261e;--orange:#b26a00;
+  --titre:"Cormorant Garamond",Georgia,serif;--corps:Inter,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivoire);color:var(--encre);font:15px/1.5 var(--corps);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--encre);color:var(--ivoire)}
+.barre{max-width:980px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.barre h1{font:500 24px var(--titre);margin:0;flex:1;min-width:160px}
+.semaine{display:flex;align-items:center;gap:4px}
+.semaine button{background:none;border:1px solid #5a5146;color:var(--ivoire);border-radius:99px;min-width:44px;height:40px;cursor:pointer}
+.semaine button:disabled{opacity:.35;cursor:default}
+.semaine strong{font-weight:500;padding:0 6px;white-space:nowrap}
+.moi{font-size:12px;color:#cfc4b2}.moi a{color:#cfc4b2}
+.etapes{max-width:980px;margin:0 auto;padding:0 16px 10px;display:flex;gap:6px;overflow-x:auto}
+.etapes a{flex:none;text-decoration:none;color:#cfc4b2;font-size:12px;border:1px solid #3b352d;border-radius:99px;padding:5px 10px;white-space:nowrap}
+.etapes a.ok{color:var(--ivoire);border-color:var(--laiton)}.etapes a.ok::before{content:"✓ ";color:var(--laiton)}
+main{max-width:980px;margin:0 auto;padding:16px 16px 80px}
+section{background:var(--carte);border:1px solid var(--bord);border-radius:16px;padding:18px;margin:0 0 16px;scroll-margin-top:110px}
+section h2{font:600 22px/1.2 var(--titre);margin:0}
+.sous{color:var(--doux);font-size:13px;margin:2px 0 14px}
+.enregistre{font-size:12px;color:var(--doux);margin-top:10px;min-height:18px}
+.enregistre.ok{color:var(--vert)}.enregistre.err{color:var(--rouge)}
+.vide{border:1px dashed var(--bord);border-radius:12px;padding:16px;color:var(--doux)}
+.coller{min-height:90px;border:2px dashed var(--laiton);border-radius:12px;padding:14px;background:#fbf7ef;outline:none;color:var(--doux);cursor:text}
+.coller:focus{background:#fff}
+.mois{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}
+.carte{border:1px solid var(--bord);border-radius:12px;padding:14px}
+.carte h3{margin:0 0 6px;font:600 18px var(--titre)}
+.grand{font:600 34px/1 var(--corps);letter-spacing:-.02em}
+.petit{font-size:12px;color:var(--doux)}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.kpi div{background:var(--ivoire);border-radius:8px;padding:6px 8px}.kpi b{display:block;font-size:15px}
+.plus{color:var(--vert)}.moins{color:var(--rouge)}
+.reco{margin:8px 0 0;padding-left:18px}.reco li{margin:2px 0}
+.analyse{font-size:13px;color:var(--doux);margin-top:6px}
+.ligne{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:8px 0}
+.champ{display:flex;flex-direction:column;gap:4px;flex:1;min-width:140px}
+.champ label{font-size:12px;color:var(--doux)}
+input,select,textarea{border:1px solid var(--bord);border-radius:10px;padding:10px 12px;background:#fff;min-height:44px;width:100%}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--laiton);outline-offset:-1px}
+.avant{font-size:12px;color:var(--doux)}
+.btn{border:1px solid var(--laiton);background:var(--laiton);color:var(--encre);border-radius:99px;padding:10px 18px;min-height:44px;cursor:pointer;font-weight:500}
+.btn.second{background:transparent}
+.btn.lien{border:none;background:none;text-decoration:underline;padding:6px 4px;min-height:auto;color:var(--doux)}
+.choix{display:flex;gap:8px;flex-wrap:wrap}
+.choix button{flex:1;min-width:150px;border:2px solid var(--bord);background:#fff;border-radius:12px;padding:14px;cursor:pointer;text-align:left}
+.choix button.actif.oui{border-color:var(--vert);background:#eef7f1}
+.choix button.actif.non{border-color:var(--orange);background:#fff6e8}
+.choix b{display:block}
+.residence{border-top:1px solid var(--bord);padding-top:12px;margin-top:12px}
+.residence:first-of-type{border-top:none;margin-top:0;padding-top:0}
+.residence h3{margin:0 0 4px;font:600 18px var(--titre)}
+.decision{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--bord);padding:10px 0}
+.decision .t{flex:1}.decision .t small{display:block;color:var(--doux)}
+.decision.fait .t span{text-decoration:line-through;color:var(--doux)}
+.badge{font-size:11px;border-radius:99px;padding:2px 8px;background:var(--ivoire);white-space:nowrap}
+.badge.retard{background:#fde8e6;color:var(--rouge)}
+.decision .actions{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.decision .actions button{border:1px solid var(--bord);background:#fff;border-radius:99px;padding:6px 10px;cursor:pointer;font-size:12px;min-height:36px}
+h4{margin:14px 0 2px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--doux)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--bord);text-align:left;white-space:nowrap}
+th{font-weight:500;color:var(--doux);font-size:12px}
+tr.cliquable{cursor:pointer}tr.cliquable:hover{background:var(--ivoire)}tr.courante{background:#fbf7ef}
+.defile{overflow-x:auto}
+.bandeau{background:#fff6e8;border:1px solid #f0d9b0;border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.bandeau.err{background:#fde8e6;border-color:#f3c3be}
+details summary{cursor:pointer;color:var(--doux);font-size:13px;margin-top:8px}
+[hidden]{display:none!important}
+.notes-grille{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.notes-grille .champ{min-width:0}
+@media (max-width:560px){.barre h1{font-size:20px}.kpi{gap:6px}.kpi div{padding:6px}.kpi b{font-size:14px}.grand{font-size:30px}
+  .decision{flex-wrap:wrap}.decision .t{flex:1 1 100%}.decision .actions{flex:1;justify-content:flex-start}
+  .notes-grille{grid-template-columns:repeat(2,minmax(0,1fr))}.notes-grille .champ:last-child{grid-column:1/-1}}
+</style></head><body>
+<header>
+  <div class="barre">
+    <h1>Suivi de la semaine</h1>
+    <div class="semaine"><button id="prec" aria-label="Semaine précédente">◀</button><strong id="titreSemaine">…</strong><button id="suiv" aria-label="Semaine suivante">▶</button></div>
+    <div class="moi" id="moi"></div>
+  </div>
+  <nav class="etapes" id="etapes">
+    <a href="#xperteo" data-e="xperteo">Belleville</a><a href="#pricelabs" data-e="pricelabs">Villiers · Lantiez</a>
+    <a href="#serrures" data-e="serrures">Serrures</a><a href="#notes" data-e="notes">Notes</a>
+    <a href="#decisions" data-e="decisions">Décisions</a><a href="#historique">Historique</a>
+  </nav>
+</header>
+<main>
+  <div class="bandeau err" id="erreurGenerale" hidden></div>
+
+  <section id="xperteo">
+    <h2>Résidence Le Belleville</h2>
+    <p class="sous">Chiffres du dernier compte rendu Xperteo (« Préconisations Résidence Le Belleville »).</p>
+    <div id="xperteoVue"></div>
+    <div id="xperteoSaisie" hidden>
+      <div class="coller" id="zoneColler" contenteditable="true" role="textbox" aria-label="Coller le compte rendu Xperteo">Ouvrez le dernier mail « Préconisations » d'Xperteo, sélectionnez tout (Ctrl+A), copiez (Ctrl+C), puis cliquez ici et collez (Ctrl+V).</div>
+      <p class="petit" id="xperteoMessage"></p>
+    </div>
+    <div class="enregistre" data-s="xperteo"></div>
+  </section>
+
+  <section id="pricelabs">
+    <h2>Villiers et Lantiez</h2>
+    <p class="sous">Taux de remplissage relevé dans PriceLabs.</p>
+    <div id="plBouton"></div>
+    <div id="plResidences"></div>
+    <div class="enregistre" data-s="pricelabs"></div>
+  </section>
+
+  <section id="serrures">
+    <h2>Serrures ouvertes hors réservation</h2>
+    <p class="sous">Dans Desk, vérifier qu'aucune serrure n'a été activée sans réservation en cours.</p>
+    <div class="choix">
+      <button type="button" class="oui" data-fait="oui"><b>✓ Contrôle fait</b><span class="petit">Desk vérifié cette semaine</span></button>
+      <button type="button" class="non" data-fait="non"><b>Pas encore fait</b><span class="petit">À faire avant le prochain point</span></button>
+    </div>
+    <div id="serruresDetail" hidden>
+      <div class="ligne">
+        <div class="champ" style="max-width:220px"><label for="anomalies">Ouvertures hors réservation trouvées</label><input id="anomalies" type="number" min="0" inputmode="numeric" placeholder="0"></div>
+        <div class="champ"><label for="serruresNote">Détail (logement, date, explication)</label><input id="serruresNote" placeholder="Ex. : Villiers 2 lits, mardi 14 h, ménage"></div>
+      </div>
+    </div>
+    <p class="avant" id="serruresAvant"></p>
+    <div class="enregistre" data-s="serrures"></div>
+  </section>
+
+  <section id="notes">
+    <h2>Notes par résidence</h2>
+    <p class="sous">« Global » : la note affichée sur l'annonce. « Ce mois » : la moyenne des avis reçus depuis le 1er du mois.</p>
+    <div id="notesResidences"></div>
+    <details><summary>Modifier la liste des résidences</summary>
+      <div class="ligne"><div class="champ"><label for="listeResidences">Une résidence par ligne</label><textarea id="listeResidences"></textarea></div></div>
+      <button class="btn second" id="enregistrerResidences" type="button">Enregistrer la liste</button>
+    </details>
+    <div class="enregistre" data-s="notes"></div>
+  </section>
+
+  <section id="decisions">
+    <h2>Décisions</h2>
+    <p class="sous">Ce que vous décidez ensemble. Ce qui n'est pas fait revient automatiquement la semaine suivante.</p>
+    <form id="nouvelleDecision" class="ligne">
+      <div class="champ" style="flex:3;min-width:220px"><label for="decTexte">Décision</label><input id="decTexte" placeholder="Ex. : Demander à Xperteo d'ouvrir juillet–décembre 2027" maxlength="500"></div>
+      <div class="champ"><label for="decQui">Qui s'en charge</label><select id="decQui"><option>Mikhael</option><option>Sacha</option><option>Xperteo</option><option>Zack</option><option>Thomas</option><option value="">Autre / non défini</option></select></div>
+      <div class="champ"><label for="decEcheance">Pour le</label><input id="decEcheance" type="date"></div>
+      <button class="btn" type="submit">Ajouter la décision</button>
+    </form>
+    <h4>À suivre (semaines précédentes)</h4><div id="decAnciennes"></div>
+    <h4>Décidé cette semaine</h4><div id="decSemaine"></div>
+    <div class="enregistre" data-s="decisions"></div>
+  </section>
+
+  <section id="commentaireBloc">
+    <h2>Autres points</h2>
+    <p class="sous">Tout ce qui ne rentre pas ailleurs.</p>
+    <textarea id="commentaire" placeholder="Ex. : relogement Booking du 18/11 à contester"></textarea>
+    <div class="enregistre" data-s="commentaire"></div>
+  </section>
+
+  <section id="historique">
+    <h2>Historique</h2>
+    <p class="sous">Une ligne par semaine. Cliquez sur une semaine pour la rouvrir.</p>
+    <div class="defile" id="historiqueTable"></div>
+  </section>
+</main>
+
+<script type="module">
+import { lireHtml, lireTexte } from '/js/xperteo.js';
+
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MOISC = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const jour = (iso) => { const [a, m, j] = iso.split('-').map(Number); return `${j} ${MOISC[m - 1]}${a !== new Date().getFullYear() ? ' ' + a : ''}`; };
+const decaler = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const lundiCourant = () => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
+const nb = (v, unite = '') => v === null || v === undefined || v === '' ? '—' : `${Number(v).toLocaleString('fr-FR')}${unite}`;
+const signe = (v, unite = '') => v === null || v === undefined ? '' : `<span class="${v > 0 ? 'plus' : v < 0 ? 'moins' : ''}">${v > 0 ? '+' : ''}${Number(v).toLocaleString('fr-FR')}${unite}</span>`;
+const heure = (iso) => new Date(iso).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+const nomDe = (id) => ({ agent: 'l’agent' }[id] || (id ? id.charAt(0).toUpperCase() + id.slice(1) : ''));
+
+let etat = null;
+let semaine = new URLSearchParams(location.search).get('semaine') || lundiCourant();
+
+async function api(params, corps) {
+  const r = await fetch('/api/suivi' + (params || ''), corps ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) } : {});
+  if (r.status === 401) { location.href = '/espace?suite=suivi'; throw new Error('Session expirée.'); }
+  const j = await r.json().catch(() => ({ erreur: `Réponse illisible du serveur (${r.status}).` }));
+  if (!r.ok) throw new Error(j.erreur || `Erreur ${r.status}`);
+  return j;
+}
+
+function indicateur(section, texte, classe = '') {
+  const el = document.querySelector(`.enregistre[data-s="${section}"]`);
+  if (el) { el.className = 'enregistre ' + classe; el.textContent = texte; }
+}
+function signature(section) {
+  const s = etat.fiche[section];
+  indicateur(section, s ? `Enregistré ${heure(s.le)} par ${nomDe(s.par)}` : '');
+}
+
+async function enregistrer(section, valeur) {
+  indicateur(section, 'Enregistrement…');
+  try {
+    const r = await api('', { action: 'section', semaine, section, valeur });
+    etat.fiche[section] = r.section;
+    signature(section); etapes(); historiqueLocal(section, valeur);
+  } catch (e) { indicateur(section, `Non enregistré : ${e.message} Réessayez.`, 'err'); }
+}
+const differe = {};
+const plusTard = (section, fn) => { clearTimeout(differe[section]); indicateur(section, 'Modification en cours…'); differe[section] = setTimeout(fn, 800); };
+
+// ---------- Chargement ----------
+async function charger() {
+  $('#erreurGenerale').hidden = true;
+  try { etat = await api('?semaine=' + semaine); }
+  catch (e) { $('#erreurGenerale').hidden = false; $('#erreurGenerale').textContent = e.message; return; }
+  semaine = etat.semaine;
+  history.replaceState(null, '', semaine === lundiCourant() ? '/suivi' : '/suivi?semaine=' + semaine);
+  $('#titreSemaine').textContent = 'Semaine du ' + jour(semaine);
+  $('#suiv').disabled = semaine >= lundiCourant();
+  $('#moi').innerHTML = `Connecté : ${esc(nomDe(etat.moi))} · <a href="/espace/deconnexion">Se déconnecter</a>`;
+  dessinerXperteo(); dessinerPricelabs(); dessinerSerrures(); dessinerNotes(); dessinerDecisions(); dessinerHistorique();
+  $('#commentaire').value = etat.fiche.commentaire?.valeur || ''; signature('commentaire');
+  etapes();
+}
+$('#prec').onclick = () => { semaine = decaler(semaine, -7); charger(); };
+$('#suiv').onclick = () => { semaine = decaler(semaine, 7); charger(); };
+
+function etapes() {
+  const f = etat.fiche, d = etat.decisions.filter((x) => x.semaine === semaine);
+  const ok = { xperteo: !!f.xperteo?.valeur, pricelabs: !!f.pricelabs?.valeur, serrures: f.serrures?.valeur?.fait === 'oui', notes: !!f.notes?.valeur, decisions: d.length > 0 };
+  document.querySelectorAll('#etapes a[data-e]').forEach((a) => a.classList.toggle('ok', !!ok[a.dataset.e]));
+}
+
+// ---------- Xperteo ----------
+function moisPrecedent(nomMois) {
+  const p = etat.precedente?.fiche?.xperteo?.valeur;
+  return p?.mois?.find((m) => m.mois === nomMois)?.tableaux?.[0] || null;
+}
+function dessinerXperteo() {
+  const x = etat.fiche.xperteo?.valeur;
+  $('#xperteoSaisie').hidden = !!x;
+  if (!x) {
+    $('#xperteoVue').innerHTML = '<p class="vide">Pas encore de compte rendu pour cette semaine.</p>';
+    signature('xperteo'); return;
+  }
+  const cartes = x.mois.map((m) => {
+    const t = m.tableaux[0] || {}, av = moisPrecedent(m.mois);
+    const evol = av?.TO ? `<span class="petit">Semaine dernière : ${nb(av.TO.n, ' %')} (${signe(t.TO?.n - av.TO.n, ' pt')})</span>` : '';
+    return `<div class="carte"><h3>${esc(m.mois)}</h3>
+      <div class="petit">Taux de remplissage</div><div class="grand">${nb(t.TO?.n, ' %')}</div>
+      <div class="petit">${signe(t.TO?.n1, ' pt')} vs l'an dernier · ${signe(t.TO?.pickup, ' pt')} en une semaine</div>${evol}
+      <div class="kpi"><div><span class="petit">CA</span><b>${nb(t.CA?.n, ' €')}</b><span class="petit">${signe(t.CA?.n1, ' €')} vs N-1</span></div>
+      <div><span class="petit">Prix moyen</span><b>${nb(t.PM?.n, ' €')}</b><span class="petit">${signe(t.PM?.n1, ' €')}</span></div>
+      <div><span class="petit">Nuitées</span><b>${nb(t.Nuitées?.n)}</b><span class="petit">${signe(t.Nuitées?.n1)}</span></div></div>
+      ${m.recommandations.length ? `<b class="petit">Recommandations Xperteo</b><ul class="reco">${m.recommandations.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
+      ${m.analyse ? `<details><summary>Analyse d'Xperteo</summary><p class="analyse">${esc(m.analyse)}</p></details>` : ''}</div>`;
+  }).join('');
+  $('#xperteoVue').innerHTML = `<p class="petit">Compte rendu du ${x.date ? jour(x.date) : '(date non lue)'}.
+    <button class="btn lien" id="xperteoRemplacer" type="button">Remplacer par un compte rendu plus récent</button></p><div class="mois">${cartes}</div>`;
+  $('#xperteoRemplacer').onclick = () => { $('#xperteoSaisie').hidden = false; $('#zoneColler').focus(); };
+  signature('xperteo');
+}
+const zone = $('#zoneColler'), consigne = zone.textContent;
+zone.addEventListener('focus', () => { if (zone.textContent === consigne) zone.textContent = ''; });
+zone.addEventListener('blur', () => { if (!zone.textContent.trim()) zone.textContent = consigne; });
+zone.addEventListener('paste', (ev) => {
+  ev.preventDefault();
+  const html = ev.clipboardData.getData('text/html'), texte = ev.clipboardData.getData('text/plain');
+  let r = html ? lireHtml(html, new DOMParser()) : lireTexte(texte);
+  if (!r.mois.length && texte) r = lireTexte(texte);
+  if (!r.date) { const d = texte.match(/(\d{2})\/(\d{2})\/(\d{4})/); if (d) r.date = `${d[3]}-${d[2]}-${d[1]}`; }
+  if (!r.mois.length) {
+    $('#xperteoMessage').textContent = "Aucun tableau Xperteo trouvé dans ce texte. Copiez le mail en entier, objet compris, depuis Outlook ou Gmail.";
+    zone.textContent = consigne; zone.blur(); return;
+  }
+  $('#xperteoMessage').textContent = `${r.mois.length} mois lus (${r.mois.map((m) => m.mois).join(', ')}).`;
+  zone.textContent = consigne; zone.blur();
+  etat.fiche.xperteo = { valeur: r }; dessinerXperteo();
+  enregistrer('xperteo', r);
+});
+
+// ---------- PriceLabs ----------
+const PL = ['Villiers', 'Lantiez'];
+function dessinerPricelabs() {
+  const v = etat.fiche.pricelabs?.valeur || {}, av = etat.precedente?.fiche?.pricelabs?.valeur || {};
+  $('#plBouton').innerHTML = etat.pricelabs
+    ? '<button class="btn second" id="plRecuperer" type="button">Récupérer dans PriceLabs</button> <span class="petit" id="plMessage"></span>'
+    : '<p class="petit">Saisie à la main. Pour le remplissage automatique, ajoutez la clé API PriceLabs dans Vercel (PRICELABS_API_KEY).</p>';
+  $('#plResidences').innerHTML = PL.map((r) => `<div class="residence"><h3>${r}</h3><div class="ligne">
+    <div class="champ"><label for="pl-${r}-to7">Remplissage des 7 derniers jours (%)</label><input id="pl-${r}-to7" data-r="${r}" data-k="to7" type="number" min="0" max="100" inputmode="decimal" value="${esc(v[r]?.to7 ?? '')}">
+      <span class="avant">${av[r]?.to7 != null ? 'Semaine dernière : ' + nb(av[r].to7, ' %') : ''}</span></div>
+    <div class="champ"><label for="pl-${r}-to30">Remplissage des 30 prochains jours (%)</label><input id="pl-${r}-to30" data-r="${r}" data-k="to30" type="number" min="0" max="100" inputmode="decimal" value="${esc(v[r]?.to30 ?? '')}">
+      <span class="avant">${av[r]?.to30 != null ? 'Semaine dernière : ' + nb(av[r].to30, ' %') : ''}</span></div>
+    <div class="champ"><label for="pl-${r}-ca">CA du mois en cours (€)</label><input id="pl-${r}-ca" data-r="${r}" data-k="ca" type="number" min="0" inputmode="decimal" value="${esc(v[r]?.ca ?? '')}">
+      <span class="avant">${av[r]?.ca != null ? 'Semaine dernière : ' + nb(av[r].ca, ' €') : ''}</span></div>
+  </div></div>`).join('');
+  $('#plResidences').querySelectorAll('input').forEach((i) => i.addEventListener('input', () => plusTard('pricelabs', sauverPricelabs)));
+  if (etat.pricelabs) $('#plRecuperer').onclick = recupererPricelabs;
+  signature('pricelabs');
+}
+function sauverPricelabs(extra) {
+  const v = {};
+  for (const r of PL) {
+    v[r] = {};
+    for (const k of ['to7', 'to30', 'ca']) { const x = $(`#pl-${r}-${k}`).value; v[r][k] = x === '' ? null : Number(x); }
+  }
+  if (extra) v.brut = extra;
+  enregistrer('pricelabs', v);
+}
+// Moyenne d'un champ sur les annonces d'une résidence (ex. Villiers 1 lit et Villiers 2 lits).
+function moyenne(annonces, motif) {
+  const vals = annonces.map((a) => Object.entries(a.champs).find(([k]) => motif.test(k))?.[1]).filter((x) => x !== undefined)
+    .map((x) => Number(String(x).replace('%', ''))).filter((x) => !Number.isNaN(x));
+  if (!vals.length) return null;
+  const m = vals.reduce((a, b) => a + b, 0) / vals.length;
+  return Math.round((m <= 1 ? m * 100 : m) * 10) / 10;
+}
+async function recupererPricelabs() {
+  $('#plMessage').textContent = 'Lecture de PriceLabs…';
+  try {
+    const p = await api('?pricelabs=1');
+    if (p.erreur) throw new Error(p.erreur);
+    let trouves = 0;
+    for (const r of PL) {
+      const a = p[r] || [];
+      const to7 = moyenne(a, /occ.*(past|last).*7|past_?7.*occ/i), to30 = moyenne(a, /occ.*next.*30|next_?30.*occ/i);
+      if (to7 !== null) { $(`#pl-${r}-to7`).value = to7; trouves++; }
+      if (to30 !== null) { $(`#pl-${r}-to30`).value = to30; trouves++; }
+    }
+    const annonces = PL.flatMap((r) => p[r] || []);
+    $('#plMessage').textContent = trouves ? `${trouves} valeurs reprises de PriceLabs (${annonces.length} annonces). Vérifiez-les.` :
+      `${annonces.length} annonces trouvées, mais aucun champ de remplissage reconnu : saisissez à la main et transmettez les champs ci-dessous à votre développeur.`;
+    if (!trouves) $('#plMessage').insertAdjacentHTML('beforeend', `<details><summary>Champs reçus de PriceLabs</summary><pre class="petit">${esc(JSON.stringify(annonces, null, 1))}</pre></details>`);
+    sauverPricelabs({ le: new Date().toISOString(), annonces: annonces.map((a) => ({ nom: a.nom, champs: a.champs })) });
+  } catch (e) { $('#plMessage').textContent = `PriceLabs injoignable : ${e.message} Saisissez les chiffres à la main.`; }
+}
+
+// ---------- Serrures ----------
+function dessinerSerrures() {
+  const s = etat.fiche.serrures?.valeur || {};
+  document.querySelectorAll('#serrures .choix button').forEach((b) => b.classList.toggle('actif', b.dataset.fait === s.fait));
+  $('#serruresDetail').hidden = s.fait !== 'oui';
+  $('#anomalies').value = s.anomalies ?? ''; $('#serruresNote').value = s.note || '';
+  const av = etat.precedente?.fiche?.serrures?.valeur;
+  $('#serruresAvant').textContent = av ? `Semaine du ${jour(etat.precedente.semaine)} : ${av.fait === 'oui' ? `contrôle fait, ${av.anomalies || 0} ouverture(s) hors réservation` : 'contrôle non fait'}.` : '';
+  signature('serrures');
+}
+const valeurSerrures = (fait) => ({ fait, anomalies: $('#anomalies').value === '' ? null : Number($('#anomalies').value), note: $('#serruresNote').value.trim() });
+document.querySelectorAll('#serrures .choix button').forEach((b) => b.onclick = () => {
+  const v = valeurSerrures(b.dataset.fait); etat.fiche.serrures = { ...(etat.fiche.serrures || {}), valeur: v };
+  dessinerSerrures(); enregistrer('serrures', v);
+});
+['#anomalies', '#serruresNote'].forEach((s) => $(s).addEventListener('input', () => plusTard('serrures', () => enregistrer('serrures', valeurSerrures(etat.fiche.serrures?.valeur?.fait || 'oui')))));
+
+// ---------- Notes ----------
+const CHAMPS_NOTES = [
+  ['bookingGlobal', 'Booking global', '/10', 10], ['bookingMois', 'Booking ce mois', '/10', 10],
+  ['airbnbGlobal', 'Airbnb global', '/5', 5], ['airbnbMois', 'Airbnb ce mois', '/5', 5], ['avisMois', 'Avis ce mois', '', 999],
+];
+const idSur = (t) => t.normalize('NFD').replace(/[^a-zA-Z0-9]/g, '');
+function dessinerNotes() {
+  const v = etat.fiche.notes?.valeur || {}, av = etat.precedente?.fiche?.notes?.valeur || {};
+  $('#notesResidences').innerHTML = etat.residences.map((r) => `<div class="residence"><h3>${esc(r)}</h3><div class="notes-grille">${CHAMPS_NOTES.map(([k, l, u, max]) => {
+    const id = `n-${idSur(r)}-${k}`, avant = av[r]?.[k];
+    return `<div class="champ"><label for="${id}">${l}${u ? ` (${u})` : ''}</label><input id="${id}" data-r="${esc(r)}" data-k="${k}" type="number" min="0" max="${max}" step="0.01" inputmode="decimal" value="${esc(v[r]?.[k] ?? '')}">
+      <span class="avant">${avant != null ? 'Sem. dernière : ' + nb(avant) : ''}</span></div>`;
+  }).join('')}</div></div>`).join('');
+  $('#notesResidences').querySelectorAll('input').forEach((i) => i.addEventListener('input', () => plusTard('notes', () => {
+    const val = {};
+    $('#notesResidences').querySelectorAll('input').forEach((x) => { (val[x.dataset.r] ||= {})[x.dataset.k] = x.value === '' ? null : Number(x.value); });
+    enregistrer('notes', val);
+  })));
+  $('#listeResidences').value = etat.residences.join('\n');
+  signature('notes');
+}
+$('#enregistrerResidences').onclick = async () => {
+  try {
+    const r = await api('', { action: 'residences', residences: $('#listeResidences').value.split('\n') });
+    etat.residences = r.residences; dessinerNotes(); indicateur('notes', 'Liste des résidences enregistrée.', 'ok');
+  } catch (e) { indicateur('notes', e.message, 'err'); }
+};
+
+// ---------- Décisions ----------
+const LIBELLE = { a_faire: 'À faire', fait: 'Fait', abandonne: 'Abandonné' };
+function ligneDecision(d) {
+  const retard = d.statut === 'a_faire' && d.echeance && d.echeance < new Date().toISOString().slice(0, 10);
+  const boutons = d.statut === 'a_faire'
+    ? `<button data-id="${d.id}" data-s="fait">✓ Fait</button><button data-id="${d.id}" data-s="abandonne">Abandonner</button>`
+    : `<button data-id="${d.id}" data-s="a_faire">Rouvrir</button>`;
+  return `<div class="decision ${d.statut}"><div class="t"><span>${esc(d.texte)}</span>
+    <small>${d.qui ? esc(d.qui) + ' · ' : ''}décidé le ${jour(d.semaine)}${d.echeance ? ' · pour le ' + jour(d.echeance) : ''}</small></div>
+    <span class="badge ${retard ? 'retard' : ''}">${retard ? 'En retard' : LIBELLE[d.statut]}</span><div class="actions">${boutons}</div></div>`;
+}
+function dessinerDecisions() {
+  const toutes = etat.decisions;
+  // Semaines précédentes : ce qui reste à faire, plus ce qui a été clos pendant la semaine affichée.
+  const anciennes = toutes.filter((d) => d.semaine < semaine && (d.statut === 'a_faire' || d.journal.some((j) => j.semaine === semaine)));
+  const cette = toutes.filter((d) => d.semaine === semaine);
+  $('#decAnciennes').innerHTML = anciennes.length ? anciennes.map(ligneDecision).join('') : '<p class="petit">Rien en attente des semaines précédentes.</p>';
+  $('#decSemaine').innerHTML = cette.length ? cette.map(ligneDecision).join('') : '<p class="petit">Aucune décision pour l\'instant. Ajoutez-la ci-dessus pendant le point.</p>';
+  document.querySelectorAll('#decisions .actions button').forEach((b) => b.onclick = () => statut(b.dataset.id, b.dataset.s));
+}
+async function statut(id, s) {
+  indicateur('decisions', 'Enregistrement…');
+  try { etat.decisions = (await api('', { action: 'statut', id, statut: s })).decisions; dessinerDecisions(); dessinerHistorique(); indicateur('decisions', 'Enregistré.', 'ok'); }
+  catch (e) { indicateur('decisions', `Non enregistré : ${e.message}`, 'err'); }
+}
+$('#nouvelleDecision').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const texte = $('#decTexte').value.trim();
+  if (!texte) { $('#decTexte').focus(); indicateur('decisions', 'Écrivez la décision avant de l’ajouter.', 'err'); return; }
+  indicateur('decisions', 'Enregistrement…');
+  try {
+    etat.decisions = (await api('', { action: 'decision', semaine, texte, qui: $('#decQui').value, echeance: $('#decEcheance').value })).decisions;
+    $('#decTexte').value = ''; $('#decEcheance').value = '';
+    dessinerDecisions(); etapes(); indicateur('decisions', 'Décision ajoutée.', 'ok');
+    if (!etat.historique.some((h) => h.semaine === semaine)) etat.historique.unshift({ semaine });
+    dessinerHistorique();
+  } catch (e) { indicateur('decisions', `Non enregistrée : ${e.message}`, 'err'); }
+};
+
+// ---------- Commentaire ----------
+$('#commentaire').addEventListener('input', () => plusTard('commentaire', () => enregistrer('commentaire', $('#commentaire').value.trim())));
+
+// ---------- Historique ----------
+function historiqueLocal(section, valeur) {
+  let h = etat.historique.find((x) => x.semaine === semaine);
+  if (!h) { h = { semaine }; etat.historique.push(h); etat.historique.sort((a, b) => b.semaine.localeCompare(a.semaine)); }
+  if (section === 'xperteo') { const m = valeur.mois[0], t = m.tableaux[0] || {}; h.xperteo = { date: valeur.date, mois: m.mois, to: t.TO?.n, ca: t.CA?.n, pm: t.PM?.n }; }
+  if (section === 'pricelabs') { h.villiers = valeur.Villiers?.to7; h.lantiez = valeur.Lantiez?.to7; }
+  if (section === 'serrures') { h.serrures = valeur.fait; h.anomalies = valeur.anomalies; }
+  dessinerHistorique();
+}
+function dessinerHistorique() {
+  const h = etat.historique;
+  if (!h.length) { $('#historiqueTable').innerHTML = '<p class="vide">L\'historique se remplit à chaque point : la première semaine apparaîtra ici dès qu\'un chiffre sera enregistré.</p>'; return; }
+  const decs = (s) => { const d = etat.decisions.filter((x) => x.semaine === s); return d.length ? `${d.filter((x) => x.statut === 'fait').length}/${d.length} faites` : '—'; };
+  $('#historiqueTable').innerHTML = `<table><thead><tr><th>Semaine</th><th>Belleville · TO</th><th>CA du mois</th><th>Villiers</th><th>Lantiez</th><th>Serrures</th><th>Décisions</th></tr></thead><tbody>${
+    h.map((x) => `<tr class="cliquable ${x.semaine === semaine ? 'courante' : ''}" data-s="${x.semaine}"><td>${jour(x.semaine)}</td>
+      <td>${x.xperteo ? `${nb(x.xperteo.to, ' %')} <span class="petit">${esc(x.xperteo.mois)}</span>` : '—'}</td><td>${x.xperteo ? nb(x.xperteo.ca, ' €') : '—'}</td>
+      <td>${nb(x.villiers, ' %')}</td><td>${nb(x.lantiez, ' %')}</td>
+      <td>${x.serrures === 'oui' ? `✓${x.anomalies ? ` <span class="moins">${x.anomalies} alerte(s)</span>` : ''}` : x.serrures === 'non' ? '<span class="moins">Non fait</span>' : '—'}</td>
+      <td>${decs(x.semaine)}</td></tr>`).join('')}</tbody></table>`;
+  document.querySelectorAll('#historiqueTable tr[data-s]').forEach((tr) => tr.onclick = () => { semaine = tr.dataset.s; charger(); scrollTo({ top: 0, behavior: 'smooth' }); });
+}
+
+charger();
+</script>
+</body></html>

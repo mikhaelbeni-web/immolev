@@ -52,6 +52,26 @@ Projet Vercel séparé de celui d'Optizien, racine `site/`. Variables à créer 
 
 L'adresse de la passerelle est dans `agent/passerelle.py` (`https://immolev.vercel.app/api/ia`) : à changer si le domaine Vercel diffère.
 
+## Suivi hebdomadaire Mikhael / Sacha (`/suivi`)
+
+Page du site Vercel, ouverte avec un compte de l'espace client, pour le point de la semaine : chiffres Xperteo de la Résidence Le Belleville (mail « Préconisations » collé dans la page), taux de remplissage de Villiers et Lantiez (PriceLabs), contrôle des serrures hors réservation dans Desk, notes Booking et Airbnb par résidence, décisions suivies d'une semaine à l'autre, historique.
+
+| Fichier | Rôle |
+|---|---|
+| `site/suivi.html` | La page (téléphone et PC), enregistrement automatique |
+| `site/js/xperteo.js` | Lecture du compte rendu Xperteo collé (HTML d'Outlook ou de Gmail, ou texte) |
+| `site/api/suivi.js` | Accès, stockage par semaine, décisions, lecture PriceLabs |
+| `site/tests/` | `node --test site/tests/*.test.mjs` |
+
+Variables Vercel à ajouter :
+
+| Variable | Contenu |
+|---|---|
+| `SUIVI_COMPTES` | Identifiants autorisés, séparés par des virgules (ex. `mikhael,sacha`). Ils doivent aussi exister dans `IMMOLEV_COMPTES` |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Posées automatiquement en reliant une base Upstash Redis au projet (Vercel > Storage) |
+| `PRICELABS_API_KEY` | Facultatif : clé de l'API PriceLabs, pour le bouton « Récupérer dans PriceLabs » |
+| `SUIVI_CLE` | Facultatif : clé pour qu'un programme (agent, tâche programmée) écrive dans le suivi avec l'en-tête `x-suivi-cle` |
+
 ## Limites connues
 
 - Pas encore testé sur de vrais documents : la précision réelle de l'extraction est inconnue.

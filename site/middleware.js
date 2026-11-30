@@ -2,7 +2,7 @@
 // Le logiciel (mises à jour en ligne) continue d'envoyer l'entête « Authorization: Basic ».
 // Comptes dans la variable Vercel IMMOLEV_COMPTES = "identifiant:sha256(identifiant:motdepasse);…"
 // Clé de signature : IMMOLEV_SECRET si définie, sinon dérivée des comptes.
-export const config = { matcher: ['/espace', '/telecharger', '/telecharger/:path*', '/espace/connexion', '/espace/deconnexion'] };
+export const config = { matcher: ['/suivi', '/espace', '/telecharger', '/telecharger/:path*', '/espace/connexion', '/espace/deconnexion'] };
 
 const COOKIE = 'oz_session';
 const DUREE = 30 * 24 * 3600;  // 30 jours
@@ -64,16 +64,20 @@ export default async function middleware(requete) {
   const url = new URL(requete.url);
   const temoin = (valeur, age) => `${COOKIE}=${valeur}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`;
 
-  // Déjà connecté : la page de connexion mène directement aux téléchargements.
-  if (url.pathname === '/espace') return (await session(requete)) ? vers('/telecharger') : suivant();
+  // Suivi hebdomadaire : page réservée aux connectés ; l'accès fin (SUIVI_COMPTES) est vérifié par /api/suivi.
+  const suite = url.searchParams.get('suite') === 'suivi' ? '/suivi' : '/telecharger';
+  if (url.pathname === '/suivi') return (await session(requete)) ? suivant() : vers('/espace?suite=suivi');
+
+  // Déjà connecté : la page de connexion mène directement aux téléchargements (ou au suivi).
+  if (url.pathname === '/espace') return (await session(requete)) ? vers(suite) : suivant();
   if (url.pathname === '/espace/deconnexion') return vers('/espace?au-revoir', { 'Set-Cookie': temoin('', 0) });
 
   if (url.pathname === '/espace/connexion') {
     if (requete.method !== 'POST') return vers('/espace');
     let id = '', mdp = '';
     try { const f = await requete.formData(); id = String(f.get('identifiant') || '').trim(); mdp = String(f.get('mot_de_passe') || ''); } catch (e) { /* formulaire illisible */ }
-    if (!(await verifier(id, mdp))) return vers('/espace?erreur');
-    return vers('/telecharger', { 'Set-Cookie': temoin(await jeton(id), DUREE) });
+    if (!(await verifier(id, mdp))) return vers(suite === '/suivi' ? '/espace?erreur&suite=suivi' : '/espace?erreur');
+    return vers(suite, { 'Set-Cookie': temoin(await jeton(id), DUREE) });
   }
 
   // /telecharger : logiciel (entête Basic) ou navigateur (cookie de session)
