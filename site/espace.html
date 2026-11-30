@@ -6,7 +6,7 @@
 <header class="entete"><div class="cadre"><a href="/"><img src="/logo-clair.svg" alt="Immolev"></a>
 <nav><a href="/#fonctionnement">Fonctionnement</a><a href="/#agents">Agents</a><a href="/#engagements">Engagements</a><a class="bouton" href="/espace">Espace client</a></nav></div></header>
 <main class="espace">
-<form class="connexion" method="post" action="/espace/connexion" id="formulaire">
+<form class="connexion" method="post" action="/espace/connexion">
 <img class="monture" src="/icone.svg" alt="">
 <div class="surtitre">Espace client</div>
 <h1>Bienvenue.</h1>
@@ -25,7 +25,6 @@
 <script>
 const q = location.search;
 if (q.includes("erreur")) document.getElementById("erreur").hidden = false;
-if (q.includes("suite=suivi")) { document.getElementById("formulaire").action = "/espace/connexion?suite=suivi"; document.querySelector(".sous").textContent = "Connectez-vous pour ouvrir le suivi de la semaine."; }
 if (q.includes("au-revoir")) document.getElementById("revoir").hidden = false;
 const m = document.getElementById("mot_de_passe"), v = document.getElementById("voir");
 v.onclick = () => { const cache = m.type === "password"; m.type = cache ? "text" : "password"; v.textContent = cache ? "Masquer" : "Afficher"; };
