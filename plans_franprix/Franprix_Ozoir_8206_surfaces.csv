@@ -1,0 +1,35 @@
+Surfaces des pièces - Franprix Ozoir 8206 (mesures CADCraft),,,
+Pièce,Plan (m²),CADCraft (m²),Écart (m²)
+Surface de vente,1752,1752.37,0.37
+RESERVE 02,426.7,426.55,-0.15
+RESERVE 03,22.1,22.16,0.06
+Chambre froide 03,21.4,21.37,-0.03
+Laboratoire,20.6,20.56,-0.04
+RESERVE 01,19.9,19.95,0.05
+Chaufferie,19.7,19.68,-0.02
+Chambre froide Matières premières,16.9,16.97,0.07
+Chambre froide Produit fini,16.6,16.67,0.07
+Local compactage,12.8,12.78,-0.02
+Chambre froide 01,11.8,11.78,-0.02
+Chambre froide 02,8.7,8.68,-0.02
+DGT (bas),8.4,8.35,-0.05
+Bureau RDC,8.3,8.26,-0.04
+DGT (haut),7.6,7.66,0.06
+Vestiaires femmes,7.3,7.26,-0.04
+Vestiaires hommes,7.2,7.18,-0.02
+Sanitaires 01,6.9,6.94,0.04
+Sanitaires 02,6.9,6.86,-0.04
+SAS transfert de fonds,3.5,3.49,-0.01
+Local TGBT (non visité),2.3,2.34,0.04
+SUIF,2.3,2.34,0.04
+Local,1.9,1.90,0
+Tableau divisionnaire,0.3,0.25,-0.05
+Sous-total locaux annexes (23),660.1,659.98,-0.12
+TOTAL magasin (vente + annexes),2412.1,2412.35,0.25
+Accès salle machine sous-sol (non chiffré),-,3.04,
+Local plonge (déjà compté dans RESERVE 02),-,3.02,
+Local four (déjà compté dans RESERVE 02),-,4.79,
+Surface hors projet (haut),-,392.32,
+"Surface hors projet (gauche, haut)",-,37.77,
+"Surface hors projet (gauche, bas)",-,36.86,
+Total surfaces hors projet (3),-,466.95,
