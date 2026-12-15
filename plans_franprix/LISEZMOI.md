@@ -58,7 +58,7 @@ Le DWG 2018 s'ouvre dans AutoCAD 2018 ou plus récent, BricsCAD, DraftSight, ZWC
 | Surface hors projet (gauche, bas) | – | 36,86 |  |
 | **Total surfaces hors projet (3)** | **–** | **466,95** |  |
 
-- Les surfaces de référence restent celles du plan. CADCraft les retrouve à ±0,07 m² près pour chaque pièce, ce qui correspond à la précision du PDF : ses coordonnées sont arrondies au 1/600 de pouce, soit environ 1,4 cm à l'échelle réelle. Les deux décimales de CADCraft n'apportent donc pas de précision supplémentaire.
+- Les surfaces de référence restent celles du plan. CADCraft retrouve celles des 22 petites pièces à ±0,07 m² près, ce qui correspond à la précision du PDF : ses coordonnées sont arrondies au 1/600 de pouce, soit environ 1,4 cm à l'échelle réelle. Sur les deux grandes surfaces, l'écart vaut −0,15 m² (−0,04 %) pour la RESERVE 02 et +0,37 m² pour la surface de vente, que le plan donne au m² près (1752). Les deux décimales de CADCraft n'apportent donc pas de précision supplémentaire.
 - Le tableau additionne les valeurs arrondies au centième. La somme des aires non arrondies donne 659,96 m² pour les annexes, 2412,34 m² pour le magasin et 466,94 m² pour les surfaces hors projet.
 - Toutes les zones dessinées réunies (magasin, accès à la salle machine, surfaces hors projet) totalisent 2882,32 m².
 - Le local plonge et le local four sont cloisonnés à l'intérieur de la RESERVE 02 et déjà comptés dans ses 426,7 m². Leurs contours ont été relevés sur les faces intérieures de leurs murs.
@@ -73,7 +73,7 @@ CADCraft importe le PDF en millimètres de papier. Le « 1/250e » du cartouche 
 
 Facteur retenu : 0,3360919, soit 1 m réel = 2,97537 mm sur le PDF. Il s'écarte de 0,12 % de la barre d'échelle, dans l'incertitude de celle-ci.
 
-Ce calage utilise les surfaces écrites : l'accord des totaux « Plan » et « CADCraft » en découle en partie. Les contours sont validés par les écarts pièce par pièce, tous inférieurs ou égaux à 0,07 m² (χ² = 29,8 pour 23 degrés de liberté). L'incertitude d'échelle restante vaut ±0,4 m² sur le total du magasin.
+Ce calage utilise les surfaces écrites : l'accord des totaux « Plan » et « CADCraft » en découle en partie. Les contours sont validés par les écarts pièce par pièce : au plus 0,07 m² sur les 22 petites pièces, −0,04 % sur la RESERVE 02, et dans l'arrondi au m² pour la surface de vente (χ² = 29,8 pour 23 degrés de liberté). L'incertitude d'échelle restante vaut ±0,4 m² sur le total du magasin.
 
 ## Calques
 
