@@ -26,8 +26,26 @@ options 2 et 3 sont générés avec le même modèle que l'option 1.
 
 ## Dossier de location (`dossiers/`)
 
-PDF A4 de cinq pages : couverture et chiffres clés, description et tableau des surfaces, plan A3 vectoriel CADCraft,
-situation et environnement (avec extrait du plan de masse), conditions financières et informations réglementaires.
+PDF de six pages (A4, sauf le plan en A3) :
+
+1. couverture sur fond ardoise : aperçu du plan, surface, loyer, parking, disponibilité et type de bail ;
+2. le local : chiffres clés illustrés (plateau, réserve, façade, hauteurs), caractéristiques, activités envisageables, atouts ;
+3. surfaces : barre de répartition plateau / réserve / locaux annexes, puis tableau détaillé L1 à L12 ;
+4. plan A3 vectoriel CADCraft à l'échelle 1:250 (`plan_dossier/Plan_local_dossier.pdf`) ;
+5. situation sur fond ardoise : chiffres de la commune et de l'intercommunalité, accès, extrait du plan de masse ;
+6. conditions financières, informations réglementaires et documents disponibles sur demande.
+
+Mise en page reprise de la charte du dossier de vente Tourelles : ardoise `#1E2B2F`, crème `#F2F3EF`, bronze `#B8925A`,
+vert `#2F5D50` ; titres et chiffres en Fraunces, texte en Public Sans. Les trois volumes du local ont leurs propres couleurs,
+plus soutenues que la charte pour rester distinctes à l'œil comme pour un lecteur daltonien (palette contrôlée avec un
+validateur de lisibilité) : plateau vert `#1E7F5C`, réserve bronze `#C08A3C`, locaux annexes bleu `#2D6DA8`. Les mêmes
+couleurs, éclaircies, teintent le plan CADCraft.
+
+## Plan du dossier (`plan_dossier/`)
+
+`construire_plan_dossier_cadcraft.sh` part du local brut (`../plans_franprix/Local_brut_Ozoir_RDC.dwg`) et ne change que
+la couleur des calques de teinte (`TEINTE_PLATEAU`, `TEINTE_RESERVE`, `TEINTE_LOCAUX`) ; le DWG source n'est pas modifié.
+Il exporte avec CADCraft le plan A3 paysage à l'échelle 1:250 exacte et un aperçu PNG, recadré pour la couverture.
 
 Paramètres en tête de `generer_dossier_location.py` :
 
@@ -46,12 +64,20 @@ Les surfaces viennent de `donnees/surfaces_local_brut.json` (aires des contours 
 
 ```bash
 ./construire_plans_a_dessiner_cadcraft.sh ../plans_franprix/Local_brut_Ozoir_RDC.dwg plans_a_dessiner /chemin/vers/cadcraft-cli
+```
+
+```bash
+./construire_plan_dossier_cadcraft.sh ../plans_franprix/Local_brut_Ozoir_RDC.dwg plan_dossier /chemin/vers/cadcraft-cli
+```
+
+```bash
 python3 generer_dossier_location.py 1
 ```
 
-Le premier script n'appelle que `cadcraft-cli` (CADCraft 0.21.0) ; son résultat est identique d'une exécution à l'autre.
-Le second demande Python 3 avec PyMuPDF et Pillow, et Node.js avec Playwright (Chromium) pour imprimer les pages de texte ;
-`html_vers_pdf.js` refuse d'imprimer si une page déborde sur son pied de page.
+Les deux premiers scripts n'appellent que `cadcraft-cli` (CADCraft 0.21.0). Le troisième demande Python 3 avec PyMuPDF
+et Pillow, et Node.js avec Playwright (Chromium) pour imprimer les pages de texte ; il charge les polices Fraunces et
+Public Sans depuis Google Fonts, donc un accès réseau au moment de la génération. `html_vers_pdf.js` refuse d'imprimer
+si ces polices ne sont pas chargées ou si une page déborde sur son pied de page.
 
 ## Sources de la page « Situation et environnement »
 
