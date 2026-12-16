@@ -19,7 +19,7 @@ LOYER_M2 = 200.0        # €/m²/an HT HC, loyer demandé
 TF_M2 = 23.476          # €/m²/an : taxe foncière + TEOM (avis 2025), quote-part du grand local répartie à la surface
 CHARGES_M2 = 7.878      # €/m²/an : charges 2024 imputées au grand local (hors taxe foncière, hors travaux exceptionnels)
 DEPOT_MOIS = 3          # dépôt de garantie, en mois de loyer HT HC
-BAIL = "Bail commercial, durée et conditions à convenir"
+BAIL = "Bail commercial de 9 ans (3/6/9), soumis au statut des baux commerciaux"
 DISPONIBILITE = "Immédiate"
 DATE = "décembre 2026"
 
