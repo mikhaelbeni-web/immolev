@@ -188,3 +188,8 @@ mkdir -p sortie
 ```
 
 La variable `CADCRAFT_CONFIG_DIR` permet de choisir le dossier de réglages de CADCraft.
+
+## Suite : mise en location
+
+Les plans à dessiner (division en lots) et les dossiers de location construits à partir du local brut sont dans
+`../location_ozoir/`.

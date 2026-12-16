@@ -1,0 +1,101 @@
+{
+ "source": "Aires des contours du local brut (plans_franprix/Local_brut_Ozoir_RDC.dwg), commande AREA de CADCraft 0.21.0",
+ "unite": "m²",
+ "volumes": [
+  {
+   "repere": "P",
+   "designation": "Plateau de vente",
+   "usage_precedent": "",
+   "surface": 1752.3709690176242
+  },
+  {
+   "repere": "R",
+   "designation": "Réserve",
+   "usage_precedent": "",
+   "surface": 568.9889751673288
+  },
+  {
+   "repere": "L1",
+   "designation": "Sas d'entrée",
+   "usage_precedent": "",
+   "surface": 3.4876147008234253
+  },
+  {
+   "repere": "L2",
+   "designation": "Local + escalier vers R+1",
+   "usage_precedent": "ex-bureau",
+   "surface": 8.25632621280338
+  },
+  {
+   "repere": "L3",
+   "designation": "Local technique",
+   "usage_precedent": "TGBT",
+   "surface": 2.3441744350681555
+  },
+  {
+   "repere": "L4",
+   "designation": "Escalier vers sous-sol",
+   "usage_precedent": "accès extérieur",
+   "surface": 3.0435818766774827
+  },
+  {
+   "repere": "L5",
+   "designation": "Local à accès extérieur",
+   "usage_precedent": "ex-réserve",
+   "surface": 19.945115845712948
+  },
+  {
+   "repere": "L6",
+   "designation": "Dégagement plateau / réserve",
+   "usage_precedent": "",
+   "surface": 8.346509724469257
+  },
+  {
+   "repere": "L7",
+   "designation": "Local",
+   "usage_precedent": "ex-vestiaire",
+   "surface": 7.1759419243793
+  },
+  {
+   "repere": "L8",
+   "designation": "Local",
+   "usage_precedent": "ex-vestiaire",
+   "surface": 7.262787044798721
+  },
+  {
+   "repere": "L9",
+   "designation": "Local",
+   "usage_precedent": "ex-sanitaire",
+   "surface": 6.938993449208909
+  },
+  {
+   "repere": "L10",
+   "designation": "Local",
+   "usage_precedent": "ex-sanitaire",
+   "surface": 6.857919691703431
+  },
+  {
+   "repere": "L11",
+   "designation": "Local",
+   "usage_precedent": "ex-local déchets",
+   "surface": 12.776943921005648
+  },
+  {
+   "repere": "L12",
+   "designation": "Chaufferie",
+   "usage_precedent": "",
+   "surface": 19.683785950646232
+  }
+ ],
+ "hors_projet": [
+  {
+   "repere": "H1",
+   "surface": 37.769922398594694
+  },
+  {
+   "repere": "H2",
+   "surface": 36.85573867593089
+  }
+ ],
+ "total": 2427.4796389622497
+}
