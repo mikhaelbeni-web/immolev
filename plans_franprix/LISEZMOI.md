@@ -57,7 +57,8 @@ Surfaces mesurées par la commande AREA de CADCraft sur chaque contour (calque `
 
 - Le total passe de 2 412,34 m² (somme exacte des pièces du magasin aménagé) à 2 427,48 m² : +12,10 m² par la réunion de la réserve, +3,04 m² pour l'escalier du sous-sol (L4), que le plan d'origine ne chiffrait pas.
 - Non comptés : les deux bandes « hors projet » de gauche (H1, H2), le passage extérieur du bas du plan, entre le plateau et le mur de clôture (80,99 m² mesurés sous CADCraft, ouvert à son extrémité gauche), la cour de livraison et tout ce qui n'est pas au rez-de-chaussée (sous-sol, mezzanine niv. +2,29, R+1).
-- Choix à confirmer : escaliers conservés ; cloison légère de la RESERVE 03 retirée (elle rejoint la réserve) ; murs des sanitaires et vestiaires conservés, car maçonnés.
+- Choix confirmé : les trois escaliers existants restent sur le plan (16/12/2026).
+- Choix à confirmer : cloison légère de la RESERVE 03 retirée (elle rejoint la réserve) ; bandes hors projet et passage du bas laissés hors du total ; murs des sanitaires et vestiaires conservés, car maçonnés.
 
 Mise en page : cadre A3 de 400 × 277 mm tracé dans l'espace objet (100 × 69,25 m), exporté par `exportpdf` à l'échelle 4 mm par mètre, soit 1:250 (cadre mesuré dans le PDF : 400,00 × 277,00 mm). Textes en Liberation Sans ; le DWG les enregistre en `arial.ttf` et `arialbd.ttf` (option `portableFonts`), polices présentes sous Windows, aux mêmes largeurs de caractères.
 
