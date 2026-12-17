@@ -29,23 +29,24 @@ options 2 et 3 sont générés avec le même modèle que l'option 1.
 PDF de six pages (A4, sauf le plan en A3) :
 
 1. couverture sur fond ardoise : aperçu du plan, surface, loyer, parking, disponibilité et type de bail ;
-2. le local : chiffres clés illustrés (plateau, réserve, façade, hauteurs), caractéristiques, activités envisageables, atouts ;
+2. descriptif : chiffres clés illustrés (plateau, réserve, vitrine, hauteurs), caractéristiques techniques, activités
+   envisageables, atouts ;
 3. surfaces : barre de répartition plateau / réserve / locaux annexes, puis tableau détaillé L1 à L12 ;
-4. plan A3 vectoriel CADCraft à l'échelle 1:250 (`plan_dossier/Plan_local_dossier.pdf`) ;
-5. situation sur fond ardoise : chiffres de la commune et de l'intercommunalité, accès, extrait du plan de masse ;
-6. conditions financières, informations réglementaires et documents disponibles sur demande.
+4. plan A3 vectoriel à l'échelle 1:250 (`plan_dossier/Plan_local_dossier.pdf`) ;
+5. situation et accès sur fond ardoise : chiffres de la commune et de l'intercommunalité, accès, extrait du plan de masse ;
+6. conditions financières, diagnostics et obligations, documents disponibles sur demande.
+
+Rédaction destinée aux agents et aux preneurs : vocabulaire de la commercialisation (plateau de vente, linéaire de
+vitrine, locaux sociaux, provision pour charges…), surfaces arrondies au m² dans le texte et au dixième dans les
+tableaux, aucune mention des outils de production (le générateur refuse d'écrire un dossier qui en contiendrait).
+Le loyer est calculé sur la surface affichée, arrondie à 0,1 m² : 2 427,5 m² × 200 € = 485 500 € HT HC par an, pour
+que le calcul se vérifie à la lecture. Les désignations des locaux (`DESIGNATIONS`) sont celles du cartouche du plan.
 
 Mise en page reprise de la charte du dossier de vente Tourelles : ardoise `#1E2B2F`, crème `#F2F3EF`, bronze `#B8925A`,
 vert `#2F5D50` ; titres et chiffres en Fraunces, texte en Public Sans. Les trois volumes du local ont leurs propres couleurs,
 plus soutenues que la charte pour rester distinctes à l'œil comme pour un lecteur daltonien (palette contrôlée avec un
 validateur de lisibilité) : plateau vert `#1E7F5C`, réserve bronze `#C08A3C`, locaux annexes bleu `#2D6DA8`. Les mêmes
-couleurs, éclaircies, teintent le plan CADCraft.
-
-## Plan du dossier (`plan_dossier/`)
-
-`construire_plan_dossier_cadcraft.sh` part du local brut (`../plans_franprix/Local_brut_Ozoir_RDC.dwg`) et ne change que
-la couleur des calques de teinte (`TEINTE_PLATEAU`, `TEINTE_RESERVE`, `TEINTE_LOCAUX`) ; le DWG source n'est pas modifié.
-Il exporte avec CADCraft le plan A3 paysage à l'échelle 1:250 exacte et un aperçu PNG, recadré pour la couverture.
+couleurs, éclaircies, teintent le plan.
 
 Paramètres en tête de `generer_dossier_location.py` :
 
@@ -55,10 +56,24 @@ Paramètres en tête de `generer_dossier_location.py` :
 | `TF_M2` | 23,476 €/m²/an | taxe foncière + TEOM 2025 : quote-part du grand local, répartie à la surface (2 427,48 m²) |
 | `CHARGES_M2` | 7,878 €/m²/an | charges 2024 imputées au grand local, hors taxe foncière et hors travaux exceptionnels |
 | `DEPOT_MOIS` | 3 | dépôt de garantie, en mois de loyer HT HC |
-| `BAIL` | « Bail commercial de 9 ans (3/6/9), soumis au statut des baux commerciaux » | choisi par le bailleur |
+| `BAIL` | « Bail commercial de 9 ans (3/6/9), articles L.145-1 et suivants du code de commerce » | choisi par le bailleur |
 | `DISPONIBILITE` | « Immédiate » | à confirmer par le bailleur |
+| `DPE` | « nouveau diagnostic à venir » | à remplacer par la classe énergie dès que le nouveau DPE est établi |
 
 Les surfaces viennent de `donnees/surfaces_local_brut.json` (aires des contours du local brut, commande AREA de CADCraft).
+
+## Plan du dossier (`plan_dossier/`)
+
+`construire_plan_dossier_cadcraft.sh` part du local brut (`../plans_franprix/Local_brut_Ozoir_RDC.dwg`), dont il ne
+modifie qu'une copie, et n'utilise que CADCraft :
+
+- couleurs des calques de teinte (`TEINTE_PLATEAU`, `TEINTE_RESERVE`, `TEINTE_LOCAUX`) ;
+- textes du cartouche remplacés (commande FIND) : désignations commerciales des locaux, « emprises non comprises » à la
+  place de « hors projet », notes reformulées sans mention du logiciel, indice B ;
+- étiquettes des deux emprises non comprises ramenées à 0,30 m de haut pour tenir dans leur bande.
+
+Le script s'arrête si un texte à remplacer est introuvable ou s'il reste une mention à retirer. Il exporte le plan A3
+paysage à l'échelle 1:250 exacte et un aperçu PNG, recadré pour la couverture.
 
 ## Reconstruire
 

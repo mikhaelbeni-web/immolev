@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dossier de location à envoyer aux agents (PDF A4, plan A3 CADCraft inséré).
+"""Dossier de location à envoyer aux agents (PDF A4, plan A3 CADCraft inséré), rédigé pour la commercialisation.
 
 Usage : python3 generer_dossier_location.py <numéro d'option>   (1 = local entier ; 2 et 3 = divisions en deux lots)
 
@@ -20,9 +20,10 @@ LOYER_M2 = 200.0        # €/m²/an HT HC, loyer demandé
 TF_M2 = 23.476          # €/m²/an : taxe foncière + TEOM (avis 2025), quote-part du grand local répartie à la surface
 CHARGES_M2 = 7.878      # €/m²/an : charges 2024 imputées au grand local (hors taxe foncière, hors travaux exceptionnels)
 DEPOT_MOIS = 3          # dépôt de garantie, en mois de loyer HT HC
-BAIL = "Bail commercial de 9 ans (3/6/9), soumis au statut des baux commerciaux"
+BAIL = "Bail commercial de 9 ans (3/6/9), articles L.145-1 et suivants du code de commerce"
 BAIL_COURT = "bail commercial 3/6/9"
 DISPONIBILITE = "Immédiate"
+DPE = "nouveau diagnostic à venir"      # remplacer par la classe dès que le nouveau DPE est établi
 DATE = "décembre 2026"
 
 S = json.load(open(os.path.join(ICI, "donnees", "surfaces_local_brut.json")))
@@ -34,13 +35,23 @@ ST_LOCAUX = sum(v["surface"] for v in LOCAUX)
 PLAN = os.path.join(ICI, "plan_dossier", "Plan_local_dossier.pdf")            # plan A3 CADCraft aux couleurs du dossier
 APERCU = os.path.join(ICI, "plan_dossier", "apercu_plan_dossier.png")         # son aperçu PNG (image de couverture)
 
+# Désignations commerciales des volumes : tableau des surfaces du dossier, identiques au cartouche du plan du dossier
+# (textes remplacés par construire_plan_dossier_cadcraft.sh ; main() vérifie la concordance).
+DESIGNATIONS = {
+    "P": "Plateau de vente", "R": "Réserve", "L1": "Sas d'entrée", "L2": "Bureau et escalier vers l'étage",
+    "L3": "Local technique (TGBT)", "L4": "Escalier vers sous-sol (accès extérieur)",
+    "L5": "Réserve annexe, accès extérieur", "L6": "Dégagement plateau / réserve",
+    "L7": "Local social (ancien vestiaire)", "L8": "Local social (ancien vestiaire)", "L9": "Local sanitaire",
+    "L10": "Local sanitaire", "L11": "Local déchets", "L12": "Chaufferie",
+}
+
 OPTIONS = {
     1: {
         "titre": "Local entier, pour un seul preneur",
         "court": "Local entier",
         "fichier": "Dossier_location_option_1_local_entier.pdf",
         "plan": PLAN,
-        "lots": [{"nom": "Local entier", "contenu": "Plateau, réserve et locaux annexes", "surface": TOTAL}],
+        "lots": [{"nom": "Local entier", "contenu": "Plateau de vente, réserve et locaux annexes", "surface": TOTAL}],
     },
     # Options 2 et 3 : lots définis à partir des tracés du bailleur, surfaces calculées dans CADCraft.
 }
@@ -232,74 +243,90 @@ table { border-collapse: collapse; width: 100%; }
 """
 
 def pied(n, tot):
-    return (f'<div class="pied"><span>Centre commercial Béatrice · Ozoir-la-Ferrière · {DATE}</span>'
+    return (f'<div class="pied"><span>Centre commercial Béatrice · Ozoir-la-Ferrière (77) · {DATE}</span>'
             f'<span>Document non contractuel · page {n} / {tot}</span></div>')
+
+def loyer(s):
+    """Loyer annuel HT HC, calculé sur la surface affichée (arrondie à 0,1 m²) pour que le calcul se vérifie à la lecture."""
+    return round(s, 1) * LOYER_M2
+
+def dispo_courte():
+    return "Disponible immédiatement" if DISPONIBILITE == "Immédiate" else f"Disponibilité : {DISPONIBILITE.lower()}"
+
+def dispo_longue():
+    return "Immédiate, local libre de toute occupation" if DISPONIBILITE == "Immédiate" else DISPONIBILITE
 
 # ------------------------------------------------------------------ pages
 def page_couverture(opt, img, n, tot):
     lots = opt["lots"]
     surf = sum(l["surface"] for l in lots)
     if len(lots) == 1:
-        titre = f'{nb(int(TOTAL))}\u00a0m² de commerce <span class="insec">en rez-de-chaussée</span>'
-        k1 = (m2(surf), "surface totale : plateau, réserve et locaux annexes")
-        k2 = (eur(surf * LOYER_M2), f"HT HC par an, soit {nb(LOYER_M2)}\u00a0€/m² et {eur(surf * LOYER_M2 / 12)} par mois")
+        titre = f'Moyenne surface commerciale <span class="insec">de {m2(surf, 0)}</span>'
+        sous = "Cellule locomotive du centre commercial Béatrice"
+        mode = "Location en totalité"
+        k1 = (m2(surf, 0), "surface totale : plateau de vente, réserve et locaux annexes")
+        k2 = (eur(loyer(surf)), f"HT HC par an, soit {nb(LOYER_M2)}\u00a0€/m²/an ({eur(loyer(surf) / 12)} HT HC par mois)")
     else:
-        titre = "Deux lots de " + " et ".join(m2(l["surface"], 0) for l in lots)
-        k1 = (m2(surf), "au total : " + " et ".join(f'{E(l["nom"])} {m2(l["surface"], 0)}' for l in lots))
+        titre = "Deux cellules commerciales de " + " et ".join(m2(l["surface"], 0) for l in lots)
+        sous = "Centre commercial Béatrice"
+        mode = "Location en deux lots"
+        k1 = (m2(surf, 0), "au total : " + " et ".join(f'{E(l["nom"])} {m2(l["surface"], 0)}' for l in lots))
         k2 = (f"{nb(LOYER_M2)}\u00a0€/m²", "HT HC par an, loyer de chaque lot au prorata de sa surface")
     return f"""
 <section class="page fonce couverture">
-  <div class="haut"><div class="surtitre">À louer · local commercial</div>
-    <div class="etiquette">Option {opt['numero']} · {E(opt['court'])}</div></div>
+  <div class="haut"><div class="surtitre">À louer · Local commercial</div>
+    <div class="etiquette">{mode}</div></div>
   <h1>{titre}</h1>
-  <p class="sous-titre">Le grand local du centre commercial Béatrice · rue Auguste Hudier · 77330 Ozoir-la-Ferrière</p>
-  <figure class="carte-plan"><img src="{os.path.basename(img)}" alt="Plan du local à l'état brut"></figure>
+  <p class="sous-titre">{sous} · rue Auguste Hudier · 77330 Ozoir-la-Ferrière</p>
+  <figure class="carte-plan"><img src="{os.path.basename(img)}" alt="Plan du local"></figure>
   <div class="kpis-couv">
     <div><div class="chiffre">{k1[0]}</div><div class="lib">{k1[1]}</div></div>
     <div><div class="chiffre">{k2[0]}</div><div class="lib">{k2[1]}</div></div>
-    <div><div class="chiffre">≈\u00a0130</div><div class="lib">places de parking en surface, devant le local</div></div>
+    <div><div class="chiffre">130</div><div class="lib">places de parking environ, au pied du local</div></div>
   </div>
-  <div class="etiquettes"><span>Disponibilité : {E(DISPONIBILITE.lower())}</span><span>{E(BAIL_COURT[0].upper() + BAIL_COURT[1:])}</span>
-    <span>Façade vitrée sur le parking</span></div>
+  <div class="etiquettes"><span>{E(dispo_courte())}</span><span>{E(BAIL_COURT[0].upper() + BAIL_COURT[1:])}</span>
+    <span>Vitrine de 22,5 m sur parking</span></div>
   {pied(n, tot)}
 </section>"""
 
 def page_local(n, tot):
     tuiles = "".join([
-        tuile("surface", m2(V['P']['surface'], 0), "plateau de vente d'un seul tenant, environ 36\u00a0×\u00a052\u00a0m"),
-        tuile("reserve", m2(V['R']['surface'], 0), "réserve d'un seul volume, baie de livraison d'environ 2,6 m"),
-        tuile("vitrine", "22,5 m", "de façade vitrée sur le parking, avec deux entrées"),
-        tuile("hauteur", "3,9 à 4,7 m", "sous poutre, et 4,5 à 6,0 m sous plafond selon les zones"),
+        tuile("surface", m2(V['P']['surface'], 0), "de plateau de vente d'un seul tenant, environ 36\u00a0×\u00a052\u00a0m"),
+        tuile("reserve", m2(V['R']['surface'], 0), "de réserve, avec une baie de livraison d'environ 2,6\u00a0m"),
+        tuile("vitrine", "22,5 m", "de linéaire de vitrine sur le parking, avec deux entrées clients"),
+        tuile("hauteur", "3,9 à 4,7 m", "de hauteur sous poutre ; 4,5 à 6 m sous plafond selon les zones"),
     ])
     carac = coches([
-        "Une seule file centrale de quatre poteaux, espacés d'environ 12,8 m : un plateau facile à aménager.",
-        f"Locaux annexes ({m2(ST_LOCAUX, 0)}) : sas d'entrée, bureau avec escalier vers l'étage, local technique (TGBT), "
-        "accès au sous-sol, anciens vestiaires et sanitaires, local déchets, chaufferie.",
-        "Trois issues de secours, vers le passage latéral et vers la cour.",
-        "Non comptés dans les surfaces : sous-sol, mezzanine (niveau +2,29 m) et étage, desservis par les escaliers existants.",
-        "Plan présenté à l'état brut : les aménagements de l'ancien exploitant n'y figurent pas. "
-        "Hauteurs reprises du plan d'aménagement de 2019, à vérifier sur place.",
+        "Structure dégagée : une seule file de quatre poteaux (trame d'environ 12,8 m), pour une grande liberté "
+        "d'aménagement.",
+        f"Locaux annexes de {m2(ST_LOCAUX, 0)} : sas d'entrée, bureau avec escalier vers l'étage, locaux sociaux et "
+        "sanitaires, local technique (TGBT), chaufferie et local déchets.",
+        "Deux entrées clients en façade et trois issues de secours.",
+        "Sous-sol, mezzanine et étage desservis par escaliers, non compris dans les surfaces indiquées.",
+        "Plan présenté à l'état brut, hors aménagements de l'ancien exploitant ; hauteurs données à titre indicatif.",
     ])
-    activites = "".join(f"<span>{a}</span>" for a in
-                        ["Alimentaire", "Discount", "Commerce spécialisé", "Loisirs et sport", "Services", "Santé"])
+    activites = "".join(f"<span>{a}</span>" for a in ["Alimentaire", "Discount", "Équipement de la maison",
+                        "Équipement de la personne", "Sport et loisirs", "Santé", "Services"])
     return f"""
 <section class="page">
-  <div class="surtitre">Le local</div>
-  <h2>Une moyenne surface d'un seul tenant, vitrée sur le parking</h2>
-  <p class="chapo">Ancienne moyenne surface alimentaire en rez-de-chaussée, la plus grande cellule du centre commercial
-  Béatrice. Un grand plateau régulier, une réserve avec livraison intégrée et des locaux annexes déjà cloisonnés.</p>
+  <div class="surtitre">Descriptif</div>
+  <h2>Une moyenne surface d'un seul tenant, en façade sur parking</h2>
+  <p class="chapo">Ancienne moyenne surface alimentaire, le local se compose d'un plateau de vente régulier, d'une
+  réserve desservie par un accès livraison et de locaux annexes déjà cloisonnés. L'ensemble, <span class="insec">en rez-de-chaussée</span>, se
+  prête à la plupart des formats de moyenne surface.</p>
   <div class="tuiles">{tuiles}</div>
-  <h3>Caractéristiques</h3>
+  <h3>Caractéristiques techniques</h3>
   {carac}
   <div class="encadre">
     <h3>Activités envisageables</h3>
     <div class="activites">{activites}</div>
-    <p class="gris">Sous réserve des autorisations nécessaires et des règles du centre commercial.</p>
+    <p class="gris">Liste indicative. Toute activité est soumise à l'agrément du bailleur et aux autorisations
+    administratives requises.</p>
   </div>
   <div class="atouts">
-    <div>{ico("vitrine")}<div><b>La plus grande cellule du centre</b><span>vitrine de 22,5 m et deux entrées sur le parking</span></div></div>
-    <div>{ico("parking")}<div><b>≈\u00a0130 places de parking</b><span>en surface, au pied du local</span></div></div>
-    <div>{ico("reserve")}<div><b>Livraison intégrée</b><span>réserve de {m2(V['R']['surface'], 0)} avec baie de livraison</span></div></div>
+    <div>{ico("vitrine")}<div><b>Cellule locomotive du centre</b><span>vitrine de 22,5 m et deux entrées sur le parking</span></div></div>
+    <div>{ico("parking")}<div><b>Environ 130 places</b><span>de parking en surface, au pied du local</span></div></div>
+    <div>{ico("reserve")}<div><b>Accès livraison direct</b><span>réserve de {m2(V['R']['surface'], 0)} avec baie de livraison</span></div></div>
   </div>
   {pied(n, tot)}
 </section>"""
@@ -309,60 +336,58 @@ def page_surfaces(n, tot):
     lignes = []
     for v in S["volumes"]:
         fort = ' class="fort"' if v["repere"] in ("P", "R") else ""
-        d = E(v["designation"]) + (f' <span class="gris">({E(v["usage_precedent"])})</span>' if v["usage_precedent"] else "")
         lignes.append(f'<tr{fort}><td class="rep"><i style="background:{couleur(v["repere"])}"></i>{v["repere"]}</td>'
-                      f'<td>{d}</td><td class="n">{m2(v["surface"])}</td></tr>')
-    lignes.append(f'<tr class="sous"><td></td><td>Sous-total des locaux annexes L1 à L12</td><td class="n">{m2(ST_LOCAUX)}</td></tr>')
-    lignes.append(f'<tr class="total"><td></td><td>Surface totale du local</td><td class="n">{m2(TOTAL)}</td></tr>')
-    parts = [("Plateau", V["P"]["surface"], C_PLATEAU, "#fff"), ("Réserve", V["R"]["surface"], C_RESERVE, "#1E2B2F"),
+                      f'<td>{E(DESIGNATIONS[v["repere"]])}</td><td class="n">{m2(v["surface"])}</td></tr>')
+    lignes.append(f'<tr class="sous"><td></td><td>Sous-total des locaux annexes</td><td class="n">{m2(ST_LOCAUX)}</td></tr>')
+    lignes.append(f'<tr class="total"><td></td><td>Surface totale</td><td class="n">{m2(TOTAL)}</td></tr>')
+    parts = [("Plateau de vente", V["P"]["surface"], C_PLATEAU, "#fff"), ("Réserve", V["R"]["surface"], C_RESERVE, "#1E2B2F"),
              ("Locaux annexes", ST_LOCAUX, C_LOCAUX, "#fff")]
     segs = "".join(f'<div style="flex:{s:.2f} 1 0;background:{c};color:{t}">'
                    f'{nb(100 * s / TOTAL) + " %" if s / TOTAL > .1 else ""}</div>' for _, s, c, t in parts)
-    leg = "".join(f'<span><i style="background:{c}"></i><b>{nom}</b> · {m2(s)} · {nb(100 * s / TOTAL, 1)} %</span>'
+    leg = "".join(f'<span><i style="background:{c}"></i><b>{nom}</b> · {m2(s, 0)} · {nb(100 * s / TOTAL, 1)} %</span>'
                   for nom, s, c, _ in parts)
+    e1, e2 = (m2(h["surface"]) for h in S["hors_projet"][:2])
     return f"""
 <section class="page">
   <div class="surtitre">Surfaces</div>
-  <h2>{m2(TOTAL)} mesurés sur plan avec CADCraft</h2>
+  <h2>Répartition des {m2(TOTAL, 0)}</h2>
   <div class="barre">{segs}</div>
   <div class="legende-barre">{leg}</div>
   <table class="surfaces">
     <tr><th style="width:19mm">Repère</th><th>Désignation</th><th class="n">Surface</th></tr>
     {''.join(lignes)}
   </table>
-  <p class="note">Surfaces au nu intérieur des murs, calculées avec CADCraft sur les contours du plan d'aménagement existant ;
-  poteaux non déduits. Les deux bandes « hors projet » ({m2(S['hors_projet'][0]['surface'])} et {m2(S['hors_projet'][1]['surface'])})
-  et le passage extérieur ne sont pas compris. Document établi sans relevé sur site : un mesurage contradictoire est
-  recommandé avant signature. Plan détaillé à la page suivante.</p>
+  <p class="note">Surfaces indicatives au nu intérieur des murs, établies d'après plan, poteaux non déduits, à confirmer
+  par un relevé avant la signature du bail. Ne sont pas compris : les deux emprises repérées au plan ({e1} et {e2}),
+  la cour de livraison, le passage extérieur, le sous-sol, la mezzanine et l'étage. Plan détaillé en page suivante.</p>
   {pied(n, tot)}
 </section>"""
 
 def page_situation(n, tot):
     tuiles = "".join([
-        tuile("habitants", "≈ 21 000", "habitants à Ozoir-la-Ferrière (Insee, population 2022 : 20 969)"),
-        tuile("carte", "≈ 46 500", "habitants dans les cinq communes des Portes briardes"),
-        tuile("euro", "≈ 27 300 €", "revenu disponible médian par unité de consommation (2021)"),
-        tuile("train", "≈ 40 min", "de Magenta et d'Haussmann-Saint-Lazare en RER E"),
-        tuile("route", "115 000", "véhicules par jour au plus sur la N104, entre l'A4 et la RN4"),
-        tuile("parking", "≈ 130", "places de parking en surface, devant le local"),
+        tuile("habitants", "21 000", "habitants à Ozoir-la-Ferrière (Insee, 2022 : 20 969)"),
+        tuile("carte", "46 500", "habitants dans les cinq communes des Portes briardes"),
+        tuile("euro", "27 300 €", "revenu disponible médian par unité de consommation (Insee, 2021)"),
+        tuile("train", "40 min", "environ jusqu'à Paris Magenta et Haussmann-Saint-Lazare en RER E"),
+        tuile("route", "115 000", "véhicules par jour au maximum sur la N104 (Francilienne), entre l'A4 et la RN4"),
+        tuile("parking", "130", "places de parking environ, en surface, devant le local"),
     ])
     return f"""
 <section class="page fonce">
-  <div class="surtitre">Situation</div>
-  <h2>Ozoir-la-Ferrière, à 30 km au sud-est de Paris</h2>
-  <p class="chapo">Le centre commercial Béatrice réunit, rue Auguste Hudier, une quinzaine de commerces et services de
-  proximité autour de son parking. Le local en est la plus grande cellule : sa façade vitrée et ses deux entrées donnent
-  directement sur le parking. Il a été exploité en supermarché jusqu'en 2025. Ozoir-la-Ferrière est le siège de
-  la communauté de communes Les Portes briardes entre villes et forêts.</p>
+  <div class="surtitre">Situation et accès</div>
+  <h2>Ozoir-la-Ferrière (77), à 30 km au sud-est de Paris</h2>
+  <p class="chapo">Implanté rue Auguste Hudier, le centre commercial Béatrice regroupe une quinzaine de commerces et
+  services de proximité autour d'un parking d'environ 130 places. Le local en est la plus grande cellule : sa vitrine
+  et ses deux entrées clients donnent directement sur le parking. Exploité en supermarché jusqu'en 2025, il est libre
+  de toute occupation. Siège de la communauté de communes Les Portes briardes entre villes et forêts, la commune est
+  desservie par la N104 (Francilienne) et par le RER E.</p>
   <div class="tuiles trois">{tuiles}</div>
   <figure class="masse"><img src="extrait_plan_de_masse.png" alt="Plan de masse du centre commercial">
-    <figcaption>Plan de masse du centre commercial (extrait du plan du géomètre-expert) : le local, le parking et les
-    entrées du centre sur l'avenue Auguste-Hudier.</figcaption></figure>
-  <div class="sources">Sources : Insee, populations de référence 2022 (reprises par Wikipédia) et répertoire BANATIC du
-  ministère de l'Intérieur ; délibérations de la communauté de communes (Férolles-Attilly, Gretz-Armainvilliers, Lésigny,
-  Ozoir-la-Ferrière, Tournan-en-Brie) ; Insee Filosofi 2021, repris par habity.fr ; temps de trajet indicatifs (rome2rio,
-  horaires-de-trains.fr) ; trafic de la N104 : DiRIF et Région Île-de-France ; nombre de places compté sur le plan de
-  masse du géomètre (centre commercial, cadastre section BE n° 68 et 73).</div>
+    <figcaption>Plan de masse du centre commercial (extrait du plan du géomètre-expert) : le local à louer, le parking
+    et les accès au centre.</figcaption></figure>
+  <div class="sources">Sources : Insee (recensement de la population 2022, Filosofi 2021) ; répertoire BANATIC
+  (ministère de l'Intérieur) ; DiRIF et Région Île-de-France (trafic de la N104) ; temps de trajet indicatifs ; places
+  de parking comptées sur le plan de masse du géomètre-expert.</div>
   {pied(n, tot)}
 </section>"""
 
@@ -377,57 +402,62 @@ def page_conditions(opt, n, tot):
     if plusieurs:
         rows.append('<tr class="tete"><td></td>' + "".join(f'<td>{E(c["nom"])}</td>' for c in cols) + "</tr>")
     else:
-        rows.append(ligne("Lot proposé", lambda c: E(c["nom"]) + " : " + E(c["contenu"].lower())))
+        rows.append(ligne("Désignation", lambda c: "Local commercial en rez-de-chaussée : " + E(c["contenu"].lower())))
     rows.append(ligne("Surface", lambda c: f'<b>{m2(c["surface"])}</b>'))
-    rows.append(ligne("Loyer", lambda c: f'<b>{eur(c["surface"] * LOYER_M2)} HT HC par an</b><br>'
-                      f'<span class="sec">{nb(LOYER_M2)}\u00a0€/m²/an, TVA en sus · {eur(c["surface"] * LOYER_M2 / 12)} par mois</span>'))
-    rows.append(ligne("Taxe foncière et TEOM", lambda c: f'≈ {eur(c["surface"] * TF_M2, 100)} par an (≈\u00a0{nb(TF_M2, 1)}\u00a0€/m²)<br>'
-                      '<span class="sec">estimation sur l\'avis 2025, refacturée au prorata de la surface</span>'))
-    rows.append(ligne("Charges courantes", lambda c: f'≈ {eur(c["surface"] * CHARGES_M2, 100)} par an (≈\u00a0{nb(CHARGES_M2, 1)}\u00a0€/m²)<br>'
-                      '<span class="sec">estimation sur les charges 2024 du local : entretien et nettoyage des parties '
-                      'communes, assurance, électricité, gestion technique, taxe sur les surfaces de stationnement</span>'))
-    rows.append(ligne("Dépôt de garantie", lambda c: f'{DEPOT_MOIS} mois de loyer HT HC, soit {eur(c["surface"] * LOYER_M2 * DEPOT_MOIS / 12)}'))
+    rows.append(ligne("Loyer", lambda c: f'<b>{eur(loyer(c["surface"]))} HT HC par an</b>, soit {nb(LOYER_M2)}\u00a0€/m²/an<br>'
+                      f'<span class="sec">{eur(loyer(c["surface"]) / 12)} HT HC par mois · TVA en sus</span>'))
+    rows.append(ligne("Taxe foncière", lambda c: f'Environ {eur(c["surface"] * TF_M2, 100)} par an '
+                      f'({nb(TF_M2, 1)}\u00a0€/m²), TEOM incluse<br><span class="sec">refacturée au preneur au prorata de '
+                      'la surface louée ; estimation d\'après l\'avis 2025</span>'))
+    rows.append(ligne("Charges", lambda c: f'Provision d\'environ {eur(c["surface"] * CHARGES_M2, 100)} par an '
+                      f'({nb(CHARGES_M2, 1)}\u00a0€/m²)<br><span class="sec">sur la base des charges 2024 : entretien et '
+                      'nettoyage des parties communes, assurance, électricité, gestion technique, taxe sur les surfaces '
+                      'de stationnement</span>'))
+    rows.append(ligne("Dépôt de garantie", lambda c: f'{DEPOT_MOIS} mois de loyer HT HC, soit '
+                      f'{eur(loyer(c["surface"]) * DEPOT_MOIS / 12)}'))
     rows.append(ligne("Indexation", lambda c: "Annuelle, sur l'indice des loyers commerciaux (ILC)"))
     rows.append(ligne("Bail", lambda c: E(BAIL)))
-    rows.append(ligne("Disponibilité", lambda c: E(DISPONIBILITE)))
+    rows.append(ligne("Disponibilité", lambda c: E(dispo_longue())))
     cout = LOYER_M2 + TF_M2 + CHARGES_M2
     if plusieurs:
         titre = f'{nb(LOYER_M2)}\u00a0€ HT HC le m² par an, <span class="insec">en {BAIL_COURT}</span>'
-        carte = "".join(f'<div><div class="chiffre">{eur(l["surface"] * LOYER_M2)}</div>'
-                        f'<div class="lib">{E(l["nom"])} · {m2(l["surface"], 0)} · HT HC par an</div></div>' for l in lots[:2])
-        carte += (f'<div><div class="chiffre">≈\u00a0{nb(cout)}\u00a0€/m²</div>'
-                  f'<div class="lib">coût d\'occupation annuel estimé : loyer, taxe foncière et charges</div></div>')
+        carte = "".join(f'<div><div class="chiffre">{eur(loyer(l["surface"]))}</div>'
+                        f'<div class="lib">{E(l["nom"])} · {m2(l["surface"], 0)} · loyer annuel HT HC</div></div>'
+                        for l in lots[:2])
+        carte += (f'<div><div class="chiffre">{nb(cout)}\u00a0€/m²</div>'
+                  f'<div class="lib">coût global d\'occupation annuel estimé : loyer, taxe foncière et charges</div></div>')
     else:
-        titre = f'{eur(surf * LOYER_M2)} HT HC par an, <span class="insec">en {BAIL_COURT}</span>'
-        carte = (f'<div><div class="chiffre">{eur(surf * LOYER_M2)}</div><div class="lib">loyer annuel HT HC, '
-                 f'soit {nb(LOYER_M2)}\u00a0€/m²</div></div>'
-                 f'<div><div class="chiffre">{eur(surf * LOYER_M2 / 12)}</div><div class="lib">loyer mensuel HT HC</div></div>'
-                 f'<div><div class="chiffre">≈ {eur(surf * cout, 100)}</div><div class="lib">coût d\'occupation annuel '
-                 f'estimé (≈\u00a0{nb(cout)}\u00a0€/m²) : loyer, taxe foncière et charges</div></div>')
+        titre = f'{eur(loyer(surf))} HT HC par an, <span class="insec">en {BAIL_COURT}</span>'
+        carte = (f'<div><div class="chiffre">{eur(loyer(surf))}</div><div class="lib">loyer annuel HT HC, '
+                 f'soit {nb(LOYER_M2)}\u00a0€/m²/an</div></div>'
+                 f'<div><div class="chiffre">{eur(loyer(surf) / 12)}</div><div class="lib">loyer mensuel HT HC</div></div>'
+                 f'<div><div class="chiffre">{eur(surf * cout, 100)}</div><div class="lib">coût global d\'occupation '
+                 f'annuel estimé, soit {nb(cout)}\u00a0€/m² : loyer, taxe foncière et charges</div></div>')
     grand = TOTAL > 2000 and not plusieurs
     reglementaire = "".join(f"<li>{t}</li>" for t in [
-        "Diagnostic de performance énergétique : diagnostic de 2018, à renouveler.",
-        "Diagnostic amiante (DTA) : établi en 2018, disponible.",
-        *(["Local de plus de 2 000 m² : annexe environnementale obligatoire au bail (art. L.125-9 du code de "
+        f"Diagnostic de performance énergétique (DPE) : {DPE}.",
+        "Dossier technique amiante (DTA) disponible.",
+        *(["Annexe environnementale au bail : local de plus de 2 000 m² (art. L.125-9 du code de "
            "l'environnement)."] if grand else []),
-        "Dispositif Éco Énergie Tertiaire applicable au bâtiment (plus de 1 000 m² d'activité tertiaire).",
-        "État des risques à annexer au bail.",
+        "Bâtiment soumis au dispositif Éco Énergie Tertiaire.",
+        "État des risques annexé au bail.",
     ])
     documents = "".join(f"<li>{t}</li>" for t in [
-        "Plan DWG du local à l'état brut (CADCraft)", "Plan de masse du centre commercial", "Plan cadastral",
-        "Diagnostic amiante", "Avis de taxe foncière 2025"])
+        "Plan du local au format DWG", "Plan de masse du centre commercial", "Plan cadastral",
+        "Dossier technique amiante", "Avis de taxe foncière 2025"])
     return f"""
 <section class="page">
-  <div class="surtitre">Conditions · option {opt['numero']}</div>
+  <div class="surtitre">Conditions financières</div>
   <h2>{titre}</h2>
   <div class="carte-prix">{carte}</div>
   <table class="conditions">{''.join(rows)}</table>
   <div class="deux-col">
-    <div><h3>{ico("feuille", "puce")}Informations réglementaires</h3><ul>{reglementaire}</ul></div>
+    <div><h3>{ico("feuille", "puce")}Diagnostics et obligations</h3><ul>{reglementaire}</ul></div>
     <div><h3>{ico("document", "puce")}Documents sur demande</h3><ul>{documents}</ul></div>
   </div>
-  <div class="encadre note">Montants hors taxes. Taxe foncière et charges : estimations établies sur les derniers montants
-  connus, à confirmer dans l'état prévisionnel joint au bail. Surfaces calculées sur plan, sans relevé sur site.</div>
+  <div class="encadre note">Montants hors taxes. Taxe foncière et charges : estimations établies d'après les derniers
+  montants connus, régularisées chaque année sur justificatifs. Surfaces établies d'après plan, à confirmer par un
+  relevé.</div>
   {pied(n, tot)}
 </section>"""
 
@@ -451,12 +481,18 @@ def main():
     texte = pymupdf.open(texte_pdf)
     assert texte.page_count == 5, f"{texte.page_count} pages de texte au lieu de 5 : une page déborde"
     plan = pymupdf.open(opt["plan"])
+    texte_plan = plan[0].get_text()
+    assert "cadcraft" not in texte_plan.lower() and "projet" not in texte_plan.lower(), \
+        "plan du dossier non adapté : relancer construire_plan_dossier_cadcraft.sh"
+    absentes = sorted({d for d in DESIGNATIONS.values() if d not in texte_plan})
+    assert not absentes, f"désignations absentes du cartouche du plan : {absentes}"
     out = pymupdf.open()
     out.insert_pdf(texte, from_page=0, to_page=2)
     out.insert_pdf(plan)
     out.insert_pdf(texte, from_page=3, to_page=4)
-    out.set_metadata({"title": f"Local commercial à louer – Ozoir-la-Ferrière – option {num}",
-                      "subject": "Dossier de location", "creator": "CADCraft (plan) et Chromium (texte)"})
+    out.set_metadata({"title": "Local commercial à louer – Ozoir-la-Ferrière (77)", "subject": "Dossier de location",
+                      "creator": "", "producer": ""})
+    assert "cadcraft" not in "".join(p.get_text() for p in out).lower(), "mention du logiciel dans le dossier"
     os.makedirs(os.path.join(ICI, "dossiers"), exist_ok=True)
     dest = os.path.join(ICI, "dossiers", opt["fichier"])
     out.save(dest, garbage=4, deflate=True)
