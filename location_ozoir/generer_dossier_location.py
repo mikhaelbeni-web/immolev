@@ -16,7 +16,7 @@ from PIL import Image
 ICI = os.path.dirname(os.path.abspath(__file__))
 
 # ------------------------------------------------------------------ paramètres du bailleur (à ajuster)
-LOYER_M2 = 200.0        # €/m²/an HT HC, loyer demandé
+LOYER_ANNUEL = 420_000  # € HT HC par an pour le local entier, loyer demandé par le bailleur
 TF_M2 = 23.476          # €/m²/an : taxe foncière + TEOM (avis 2025), quote-part du grand local répartie à la surface
 CHARGES_M2 = 7.878      # €/m²/an : charges 2024 imputées au grand local (hors taxe foncière, hors travaux exceptionnels)
 DEPOT_MOIS = 3          # dépôt de garantie, en mois de loyer HT HC
@@ -29,6 +29,7 @@ DATE = "décembre 2026"
 S = json.load(open(os.path.join(ICI, "donnees", "surfaces_local_brut.json")))
 V = {v["repere"]: v for v in S["volumes"]}
 TOTAL = S["total"]
+LOYER_M2 = LOYER_ANNUEL / round(TOTAL, 1)   # €/m²/an HT HC sur la surface affichée (2 427,5 m²) : 173,02 €
 LOCAUX = [v for v in S["volumes"] if v["repere"].startswith("L")]
 ST_LOCAUX = sum(v["surface"] for v in LOCAUX)
 
@@ -216,7 +217,8 @@ def pied(n, tot):
             f'<span>Document non contractuel · page {n} / {tot}</span></div>')
 
 def loyer(s):
-    """Loyer annuel HT HC, calculé sur la surface affichée (arrondie à 0,1 m²) pour que le calcul se vérifie à la lecture."""
+    """Loyer annuel HT HC d'une surface : prorata du loyer du local entier sur la surface affichée (arrondie à 0,1 m²) ;
+    vaut exactement LOYER_ANNUEL pour le local entier."""
     return round(s, 1) * LOYER_M2
 
 def dispo_courte():

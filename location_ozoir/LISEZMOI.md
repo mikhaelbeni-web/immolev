@@ -42,8 +42,8 @@ Rédaction destinée aux agents et aux preneurs : vocabulaire de la commercialis
 vitrine, locaux sociaux, provision pour charges…), surfaces arrondies au m² dans le texte et au dixième dans le
 tableau des conditions et sur le plan, aucune mention des outils de production (le générateur refuse d'écrire un
 dossier qui en contiendrait).
-Le loyer est calculé sur la surface affichée, arrondie à 0,1 m² : 2 427,5 m² × 200 € = 485 500 € HT HC par an, pour
-que le calcul se vérifie à la lecture.
+Le loyer du local entier est fixé par le bailleur à 420 000 € HT HC par an (`LOYER_ANNUEL`). Le prix au m² affiché s'en déduit sur la surface arrondie à 0,1 m² : 420 000 € / 2 427,5 m² = 173 €/m²/an ;
+il sert de base au loyer de chaque lot, au prorata de sa surface, pour les options 2 et 3.
 
 Le sous-sol, la mezzanine (niveau +2,29) et l'étage sont compris dans la location, sans supplément de loyer (choix du
 bailleur) ; ils ne sont ni représentés ni comptés dans les surfaces, qui sont celles du rez-de-chaussée. Pour les
@@ -59,7 +59,7 @@ Paramètres en tête de `generer_dossier_location.py` :
 
 | Paramètre | Valeur | Origine |
 |---|---|---|
-| `LOYER_M2` | 200 €/m²/an HT HC | loyer demandé par le bailleur |
+| `LOYER_ANNUEL` | 420 000 € HT HC par an (local entier), soit 173 €/m²/an | loyer demandé par le bailleur |
 | `TF_M2` | 23,476 €/m²/an | taxe foncière + TEOM 2025 : quote-part du grand local, répartie à la surface (2 427,48 m²) |
 | `CHARGES_M2` | 7,878 €/m²/an | charges 2024 imputées au grand local, hors taxe foncière et hors travaux exceptionnels |
 | `DEPOT_MOIS` | 3 | dépôt de garantie, en mois de loyer HT HC |
