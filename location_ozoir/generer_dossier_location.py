@@ -233,7 +233,7 @@ def page_couverture(opt, img, n, tot):
         titre = f'Moyenne surface commerciale <span class="insec">de {m2(surf, 0)}</span>'
         sous = "Cellule locomotive du centre commercial Béatrice"
         mode = "Location en totalité"
-        k1 = (m2(surf, 0), "surface totale : plateau de vente, réserve et locaux annexes")
+        k1 = (m2(surf, 0), "en rez-de-chaussée ; sous-sol, mezzanine et étage inclus en complément")
         k2 = (eur(loyer(surf)), f"HT HC par an, soit {nb(LOYER_M2)}\u00a0€/m²/an ({eur(loyer(surf) / 12)} HT HC par mois)")
     else:
         titre = "Deux cellules commerciales de " + " et ".join(m2(l["surface"], 0) for l in lots)
@@ -271,7 +271,8 @@ def page_local(n, tot):
         f"Locaux annexes de {m2(ST_LOCAUX, 0)} : sas d'entrée, bureau avec escalier vers l'étage, locaux sociaux et "
         "sanitaires, local technique (TGBT), chaufferie et local déchets.",
         "Deux entrées clients en façade et trois issues de secours.",
-        "Sous-sol, mezzanine et étage desservis par escaliers, non compris dans les surfaces indiquées.",
+        "Niveaux complémentaires inclus, non comptés dans les surfaces : étage desservi par l'escalier du bureau, "
+        "mezzanine (niveau +2,29 m) depuis la réserve, sous-sol par un escalier à accès extérieur.",
         "Plan présenté à l'état brut, hors aménagements de l'ancien exploitant ; hauteurs données à titre indicatif.",
     ])
     activites = "".join(f"<span>{a}</span>" for a in ["Alimentaire", "Discount", "Équipement de la maison",
@@ -281,8 +282,8 @@ def page_local(n, tot):
   <div class="surtitre">Descriptif</div>
   <h2>Une moyenne surface d'un seul tenant, en façade sur parking</h2>
   <p class="chapo">Ancienne moyenne surface alimentaire, le local se compose d'un plateau de vente régulier, d'une
-  réserve desservie par un accès livraison et de locaux annexes déjà cloisonnés. L'ensemble, <span class="insec">en rez-de-chaussée</span>, se
-  prête à la plupart des formats de moyenne surface.</p>
+  réserve desservie par un accès livraison et de locaux annexes déjà cloisonnés. Un sous-sol, une mezzanine et un
+  étage, inclus dans la location, complètent l'ensemble.</p>
   <div class="tuiles">{tuiles}</div>
   <h3>Caractéristiques techniques</h3>
   {carac}
@@ -339,8 +340,11 @@ def page_conditions(opt, n, tot):
     if plusieurs:
         rows.append('<tr class="tete"><td></td>' + "".join(f'<td>{E(c["nom"])}</td>' for c in cols) + "</tr>")
     else:
-        rows.append(ligne("Désignation", lambda c: "Local commercial en rez-de-chaussée : " + E(c["contenu"].lower())))
-    rows.append(ligne("Surface", lambda c: f'<b>{m2(c["surface"])}</b>'))
+        rows.append(ligne("Désignation", lambda c: "Local commercial : " + E(c["contenu"].lower())
+                          + " en rez-de-chaussée, avec sous-sol, mezzanine et étage"))
+    rows.append(ligne("Surface", lambda c: f'<b>{m2(c["surface"])}</b> en rez-de-chaussée' + (
+        "" if plusieurs else '<br><span class="sec">sous-sol, mezzanine et étage inclus sans supplément de loyer, '
+                             'non comptés dans cette surface</span>')))
     rows.append(ligne("Loyer", lambda c: f'<b>{eur(loyer(c["surface"]))} HT HC par an</b>, soit {nb(LOYER_M2)}\u00a0€/m²/an<br>'
                       f'<span class="sec">{eur(loyer(c["surface"]) / 12)} HT HC par mois · TVA en sus</span>'))
     rows.append(ligne("Taxe foncière", lambda c: f'Environ {eur(c["surface"] * TF_M2, 100)} par an '

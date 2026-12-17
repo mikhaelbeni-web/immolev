@@ -2,7 +2,7 @@
 # Plan A3 du dossier de location, construit avec CADCraft uniquement, à partir du local brut de plans_franprix :
 #  - couleurs des calques de teinte selon la charte du dossier (plateau vert, réserve bronze, locaux annexes bleu) ;
 #  - textes du cartouche rédigés pour la commercialisation : désignations des locaux, emprises non comprises, notes
-#    (sans référence au logiciel), indice B.
+#    (sans référence au logiciel ; sous-sol, mezzanine et étage compris dans la location), indice B.
 # Exporte le PDF A3 paysage à l'échelle 1:250 exacte et un aperçu PNG ; le DWG source n'est pas modifié (le script
 # travaille sur une copie). S'arrête si un remplacement ne trouve pas son texte ou s'il reste une mention à retirer.
 # Usage : ./construire_plan_dossier_cadcraft.sh <Local_brut_Ozoir_RDC.dwg> <dossier_sortie> [chemin/cadcraft-cli]
@@ -29,6 +29,7 @@ remplace "Local (ex-sanitaire)" "Local sanitaire"
 remplace "Local (ex-local déchets)" "Local déchets"
 remplace "Sous-total des locaux L1 à L12" "Sous-total des locaux annexes"
 remplace "Locaux L1 à L12" "Locaux annexes L1 à L12"
+remplace "SURFACE TOTALE DU LOCAL" "TOTAL REZ-DE-CHAUSSÉE"
 # emprises exclues des surfaces
 remplace "Hors projet, non compris" "Emprise non comprise"
 remplace "Hors projet (non compris)" "Emprises non comprises"
@@ -45,9 +46,9 @@ remplace "2. Retirés : cloisons légères, chambres froides et panneaux isother
 remplace "mobilier et équipements. Conservés : murs maçonnés, poteaux, façade, escaliers." \
          "non représentés (cloisons légères, chambres froides, mobilier)."
 remplace "3. Rez-de-chaussée seul : sous-sol, mezzanine (niv. +2,29) et R+1 non représentés" \
-         "3. Sous-sol, mezzanine (niv. +2,29) et étage non représentés et non comptés ;"
+         "3. Sous-sol, mezzanine (niv. +2,29) et étage : compris dans la location,"
 remplace "et non comptés. Passage extérieur bas et cour de livraison non comptés." \
-         "cour de livraison et passage extérieur non compris."
+         "non représentés, non comptés. Cour de livraison et passage ext. non comptés."
 remplace "4. Document indicatif établi sans relevé sur site : surfaces et cotes à vérifier." \
          "4. Document non contractuel : surfaces et cotes à confirmer par un relevé."
 remplace "Indice A – 15/12/2026" "Indice B – 17/12/2026"

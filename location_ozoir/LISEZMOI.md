@@ -45,6 +45,11 @@ dossier qui en contiendrait).
 Le loyer est calculé sur la surface affichée, arrondie à 0,1 m² : 2 427,5 m² × 200 € = 485 500 € HT HC par an, pour
 que le calcul se vérifie à la lecture.
 
+Le sous-sol, la mezzanine (niveau +2,29) et l'étage sont compris dans la location, sans supplément de loyer (choix du
+bailleur) ; ils ne sont ni représentés ni comptés dans les surfaces, qui sont celles du rez-de-chaussée. Pour les
+options 2 et 3, il faudra préciser à quel lot chacun de ces niveaux est rattaché (étage par l'escalier du bureau L2,
+sous-sol par l'escalier L4 à accès extérieur, mezzanine depuis la réserve).
+
 Mise en page reprise de la charte du dossier de vente Tourelles : ardoise `#1E2B2F`, crème `#F2F3EF`, bronze `#B8925A`,
 vert `#2F5D50` ; titres et chiffres en Fraunces, texte en Public Sans. Sur le plan, les trois volumes du local sont
 teintés en vert clair (plateau), bronze clair (réserve) et bleu clair (locaux annexes), éclaircis d'une palette
@@ -71,7 +76,8 @@ modifie qu'une copie, et n'utilise que CADCraft :
 
 - couleurs des calques de teinte (`TEINTE_PLATEAU`, `TEINTE_RESERVE`, `TEINTE_LOCAUX`) ;
 - textes du cartouche remplacés (commande FIND) : désignations commerciales des locaux, « emprises non comprises » à la
-  place de « hors projet », notes reformulées sans mention du logiciel, indice B ;
+  place de « hors projet », « total rez-de-chaussée », notes reformulées sans mention du logiciel (dont la note 3 :
+  sous-sol, mezzanine et étage compris dans la location), indice B ;
 - étiquettes des deux emprises non comprises ramenées à 0,30 m de haut pour tenir dans leur bande.
 
 Le script s'arrête si un texte à remplacer est introuvable ou s'il reste une mention à retirer. Il exporte le plan A3
