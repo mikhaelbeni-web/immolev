@@ -4,7 +4,7 @@ Dossiers à envoyer aux agents immobiliers pour le grand local du rez-de-chauss�
 
 | Option | Formule | État |
 |---|---|---|
-| 1 | Local entier, un seul preneur (2 427,5 m²) | dossier prêt : `dossiers/Dossier_location_option_1_local_entier.pdf` |
+| 1 | Local entier, un seul preneur (2 427,5 m², plus 146,4 m² de cour et de passage extérieurs) | dossier prêt : `dossiers/Dossier_location_option_1_local_entier.pdf` |
 | 2 | Division en deux lots, variante 1 | en attente du tracé sur `plans_a_dessiner/Plan_a_dessiner_variante_1.pdf` |
 | 3 | Division en deux lots, variante 2 | en attente du tracé sur `plans_a_dessiner/Plan_a_dessiner_variante_2.pdf` |
 
@@ -28,13 +28,16 @@ options 2 et 3 sont générés avec le même modèle que l'option 1.
 
 PDF de cinq pages (A4, sauf le plan en A3) :
 
-1. couverture sur fond ardoise : aperçu du plan, surface, loyer, parking, disponibilité et type de bail ;
-2. descriptif : chiffres clés illustrés (plateau, réserve, vitrine, hauteurs), caractéristiques techniques, activités
-   envisageables, atouts ;
+1. couverture sur fond ardoise : aperçu du plan (cour et passage compris), surface, loyer, parking, disponibilité et
+   type de bail ;
+2. descriptif : chiffres clés illustrés (plateau, réserve, vitrine, hauteurs), caractéristiques techniques (dont les
+   extérieurs), activités envisageables, atouts ;
 3. plan A3 vectoriel à l'échelle 1:250 (`plan_dossier/Plan_local_dossier.pdf`), dont le cartouche porte le tableau
-   détaillé des surfaces (L1 à L12) ;
-4. situation et accès sur fond ardoise : chiffres de la commune et de l'intercommunalité, accès, extrait du plan de masse ;
-5. conditions financières, diagnostics et obligations, documents disponibles sur demande.
+   détaillé des surfaces (L1 à L12, EXT1 et EXT2) ;
+4. situation et accès sur fond ardoise : chiffres de la commune et de l'intercommunalité, accès, extrait du plan de masse
+   sur lequel la cour et le passage sont teintés en bronze ;
+5. conditions financières (surface du rez-de-chaussée et surfaces extérieures), diagnostics et obligations, documents
+   disponibles sur demande.
 
 Le dossier n'a plus de page dédiée aux surfaces : le tableau du cartouche du plan suffit, à la demande du bailleur.
 
@@ -49,6 +52,12 @@ Le sous-sol, la mezzanine (niveau +2,29) et l'étage sont compris dans la locati
 bailleur) ; ils ne sont ni représentés ni comptés dans les surfaces, qui sont celles du rez-de-chaussée. Pour les
 options 2 et 3, il faudra préciser à quel lot chacun de ces niveaux est rattaché (étage par l'escalier du bureau L2,
 sous-sol par l'escalier L4 à accès extérieur, mezzanine depuis la réserve).
+
+La cour de livraison (EXT1, 89,2 m²) et le passage d'accès (EXT2, 57,2 m²), soit 146,4 m² extérieurs, sont compris
+dans la location. Ils ne sont pas comptés dans la surface du local : le loyer au m², la taxe foncière et les charges
+restent calculés sur 2 427,5 m². Leurs surfaces sont lues dans `plan_dossier/surfaces_exterieures.json`. Pour les
+options 2 et 3, il faudra aussi rattacher la cour et le passage à un lot (la cour dessert la baie de livraison de la
+réserve).
 
 Mise en page reprise de la charte du dossier de vente Tourelles : ardoise `#1E2B2F`, crème `#F2F3EF`, bronze `#B8925A`,
 vert `#2F5D50` ; titres et chiffres en Fraunces, texte en Public Sans. Sur le plan, les trois volumes du local sont
@@ -78,11 +87,26 @@ modifie qu'une copie, et n'utilise que CADCraft :
 - couleurs des calques de teinte (`TEINTE_PLATEAU`, `TEINTE_RESERVE`, `TEINTE_LOCAUX`) ;
 - textes du cartouche remplacés (commande FIND) : désignations commerciales des locaux, « emprises non comprises » à la
   place de « hors projet », « total rez-de-chaussée », notes reformulées sans mention du logiciel (dont la note 3 :
-  sous-sol, mezzanine et étage compris dans la location), indice B ;
-- étiquettes des deux emprises non comprises ramenées à 0,30 m de haut pour tenir dans leur bande.
+  sous-sol, mezzanine et étage compris dans la location ; cour et passage d'après relevé de géomètre, sans bornage),
+  indice C ;
+- étiquettes des deux emprises non comprises ramenées à 0,30 m de haut pour tenir dans leur bande ;
+- surfaces extérieures, dessinées par les commandes que produit `exterieurs_cadcraft.py` : le dessin descend de 5 m
+  dans le cadre pour loger le passage jusqu'à son portail sud ; cour (EXT1) et passage (EXT2) teintés et pointillés,
+  limite de propriété en trait mixte rouge, clôture à piquets, portails, palier et rampe de l'issue de secours, façade
+  de la cellule voisine ; deux lignes EXT1 et EXT2 dans le tableau du cartouche et une ligne de légende de plus
+  (les blocs du cartouche sont décalés par identifiants d'entités) ; étiquette de L4 décalée pour dégager la limite.
 
-Le script s'arrête si un texte à remplacer est introuvable ou s'il reste une mention à retirer. Il exporte le plan A3
-paysage à l'échelle 1:250 exacte et un aperçu PNG, recadré pour la couverture.
+Les surfaces extérieures sont d'abord mesurées par la commande AREA de CADCraft sur une copie du plan ; le dessin
+n'est produit que si ces mesures retrouvent la géométrie (écart inférieur à 0,05 m²), et elles sont écrites dans
+`plan_dossier/surfaces_exterieures.json`. Côté bâtiment, les zones suivent les nus extérieurs des murs du DWG ; la
+limite de propriété, la clôture, les portails, le palier et la rampe viennent du plan de masse du géomètre-expert
+(1/200, 2018 ; PDF reçu par courriel, non versé au dépôt), recalé sur le plan du local par une similitude ajustée sur
+8 angles de murs communs (écart moyen 0,11 m, maximum 0,20 m). L4 (escalier du sous-sol) et L5 (réserve annexe), déjà
+comptés à l'intérieur, sont exclus des zones. CADCraft 0.21 n'imprimant ni les types de ligne ni les motifs de hachure,
+tiretés, piquets et texture des sols sont dessinés en entités.
+
+Le script s'arrête si un texte à remplacer est introuvable, s'il reste une mention à retirer ou si une mesure manque. Il
+exporte le plan A3 paysage à l'échelle 1:250 exacte et un aperçu PNG, recadré pour la couverture.
 
 ## Reconstruire
 
@@ -98,7 +122,9 @@ paysage à l'échelle 1:250 exacte et un aperçu PNG, recadré pour la couvertur
 python3 generer_dossier_location.py 1
 ```
 
-Les deux premiers scripts n'appellent que `cadcraft-cli` (CADCraft 0.21.0). Le troisième demande Python 3 avec PyMuPDF
+Les deux premiers scripts n'appellent que `cadcraft-cli` (CADCraft 0.21.0), plus Python 3 pour
+`exterieurs_cadcraft.py`, qui écrit les commandes de dessin des extérieurs. Le plan du dossier doit être reconstruit
+avant le dossier : le générateur en lit le PDF, l'aperçu et `surfaces_exterieures.json`. Le troisième demande Python 3 avec PyMuPDF
 et Pillow, et Node.js avec Playwright (Chromium) pour imprimer les pages de texte ; il charge les polices Fraunces et
 Public Sans depuis Google Fonts, donc un accès réseau au moment de la génération. `html_vers_pdf.js` refuse d'imprimer
 si ces polices ne sont pas chargées ou si une page déborde sur son pied de page.
@@ -114,3 +140,8 @@ habity.fr ; temps de trajet RER indicatifs (rome2rio, horaires-de-trains.fr) ; t
 
 Surfaces calculées sur plan, sans relevé sur site ; hauteurs reprises du plan d'aménagement de 2019 ; taxe foncière et
 charges estimées sur les derniers montants connus (avis 2025, charges 2024). Le DPE de 2018 est à renouveler avant publication.
+
+Surfaces extérieures : la propriété n'a pas fait l'objet d'un bornage (note du géomètre-expert), ses cotes et
+superficies ne sont donc pas garanties ; compter quelques m² d'incertitude (le plan d'aménagement de 2019 place la
+limite 0,3 à 0,6 m plus à l'ouest que le plan de masse retenu ici). La bande d'environ 2,2 m le long du mur nord du
+local (passage extérieur bas, issue de secours, environ 79 m²) n'est ni dessinée ni comptée.

@@ -1,0 +1,17 @@
+{
+ "source": "Aires des zones extérieures du plan du dossier, commande AREA de CADCraft 0.21.0 ; limite de propriété relevée sur le plan de masse du géomètre-expert (1/200), sans bornage",
+ "unite": "m²",
+ "zones": [
+  {
+   "repere": "EXT1",
+   "designation": "Cour de livraison",
+   "surface": 89.1606
+  },
+  {
+   "repere": "EXT2",
+   "designation": "Passage d'accès",
+   "surface": 57.2352
+  }
+ ],
+ "total": 146.3957
+}

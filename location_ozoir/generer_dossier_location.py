@@ -37,6 +37,24 @@ ST_LOCAUX = sum(v["surface"] for v in LOCAUX)
 PLAN = os.path.join(ICI, "plan_dossier", "Plan_local_dossier.pdf")            # plan A3 CADCraft aux couleurs du dossier
 APERCU = os.path.join(ICI, "plan_dossier", "apercu_plan_dossier.png")         # son aperçu PNG (image de couverture)
 
+# surfaces extérieures (cour de livraison EXT1, passage d'accès EXT2) mesurées sur le plan du dossier ; elles sont
+# comprises dans la location mais pas dans la surface du local, qui sert au loyer au m², à la taxe foncière et aux charges
+SE = json.load(open(os.path.join(ICI, "plan_dossier", "surfaces_exterieures.json")))
+EXT = {z["repere"]: z["surface"] for z in SE["zones"]}
+TOTAL_EXT = SE["total"]
+
+# report des zones extérieures sur l'extrait du plan de masse (donnees/extrait_plan_de_masse.png, 1800 × 1200 px) :
+# plan du local (m, repère du DWG) -> plan de masse du géomètre (points PDF, y vers le bas) par la similitude
+# q = a·p + b, avec p = x − i·y (ajustée sur 8 angles de murs communs, écart moyen 0,11 m) ; puis points PDF -> pixels
+# de l'extrait, rendu au zoom 0,8442 et découpé à partir du pixel (530, 117) de la page entière.
+RECALAGE_A = complex(-0.07087752280527276, -0.0013985589376347915)
+RECALAGE_B = complex(122.06851180053712, 5.858179347543505)
+EXTRAIT_ZOOM, EXTRAIT_X0, EXTRAIT_Y0 = 0.8442, 530, 117
+
+def vers_extrait(q):
+    pt = (complex(*q) - RECALAGE_B) / RECALAGE_A
+    return (pt.real * EXTRAIT_ZOOM - EXTRAIT_X0, -pt.imag * EXTRAIT_ZOOM - EXTRAIT_Y0)
+
 OPTIONS = {
     1: {
         "titre": "Local entier, pour un seul preneur",
@@ -99,12 +117,27 @@ def coches(items):
 def image_couverture(dossier):
     im = Image.open(APERCU).convert("RGB")
     px = im.size[0] / 420.0                      # pixels par mm de papier (A3 paysage)
-    # zone du dessin (sans cartouche) : papier x 18–268 mm, y 34–262 mm depuis le haut
-    c = im.crop((int(18 * px), int(34 * px), int(268 * px), int(262 * px)))
+    # zone du dessin (sans cartouche), cour et passage extérieurs compris : papier x 18–268 mm, y 14–282 mm depuis le haut
+    c = im.crop((int(18 * px), int(14 * px), int(268 * px), int(282 * px)))
     c = c.resize((1400, c.size[1] * 1400 // c.size[0]), Image.LANCZOS)
     p = os.path.join(dossier, "couverture.png")
     c.save(p, optimize=True)
     return p
+
+# ------------------------------------------------------------------ calque du plan de masse (zones extérieures)
+def calque_plan_de_masse():
+    """Calque de l'extrait du plan de masse (boîte aux proportions de l'image) : cour et passage teintés en bronze
+    (SVG en pixels de l'image), étiquette HTML sous « LOCAL À LOUER » et trait de rappel vers la cour."""
+    from exterieurs_cadcraft import EXT1, EXT2
+    zones = "".join('<polygon points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in map(vers_extrait, z)) + '"/>'
+                    for z in (EXT1, EXT2))
+    cx, cy = vers_extrait((53.0, 64.0))           # point de la cour où aboutit le trait de rappel
+    texte = f"+ COUR ET PASSAGE · {m2(TOTAL_EXT, 0)}"
+    return (f'<svg viewBox="0 0 1800 1200" aria-hidden="true">'
+            f'<g fill="#B8925A" fill-opacity=".5" stroke="#8C6B3C" stroke-width="2.5" stroke-linejoin="round">{zones}</g>'
+            f'<path d="M407 494 L{cx:.1f} {cy:.1f}" stroke="#1E2B2F" stroke-width="2.5" fill="none"/>'
+            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="5" fill="#1E2B2F"/></svg>'
+            f'<span class="etiq-ext">{E(texte)}</span>')
 
 # ------------------------------------------------------------------ feuille de style
 CSS = """
@@ -186,7 +219,11 @@ table { border-collapse: collapse; width: 100%; }
 
 /* plan de masse et sources */
 .masse { margin: 6mm 0 0; background: #fff; border-radius: 3mm; padding: 3mm 3mm 2mm; }
-.masse img { display: block; width: 100%; height: 108mm; object-fit: contain; }
+.masse .cadre-img { position: relative; height: 108mm; aspect-ratio: 3 / 2; margin: 0 auto; }   /* image 1800 × 1200 */
+.masse img, .masse svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.masse .etiq-ext { position: absolute; left: 22.6%; top: 39.4%; background: var(--bronze); color: var(--ardoise);
+                   font-size: 6.2pt; font-weight: 700; letter-spacing: .05em; line-height: 1.15; padding: .4mm 1.3mm;
+                   white-space: nowrap; }
 .masse figcaption { font-size: 7.8pt; color: var(--texte2); text-align: center; margin-top: 1.5mm; }
 .sources { font-size: 6.9pt; color: #8E9B97; margin-top: 4mm; line-height: 1.45; }
 
@@ -236,7 +273,8 @@ def page_couverture(opt, img, n, tot):
         titre = f'Moyenne surface commerciale <span class="insec">de {m2(surf, 0)}</span>'
         sous = "Cellule locomotive du centre commercial Béatrice"
         mode = "Location en totalité"
-        k1 = (m2(surf, 0), "en rez-de-chaussée ; sous-sol, mezzanine et étage inclus en complément")
+        k1 = (m2(surf, 0), f"en rez-de-chaussée, plus {m2(TOTAL_EXT, 0)} de cour et passage extérieurs ; "
+                           "sous-sol, mezzanine et étage inclus")
         k2 = (eur(loyer(surf)), f"HT HC par an, soit {nb(LOYER_M2)}\u00a0€/m²/an ({eur(loyer(surf) / 12)} HT HC par mois)")
     else:
         titre = "Deux cellules commerciales de " + " et ".join(m2(l["surface"], 0) for l in lots)
@@ -265,7 +303,7 @@ def page_local(n, tot):
     tuiles = "".join([
         tuile("surface", m2(V['P']['surface'], 0), "de plateau de vente d'un seul tenant, environ 36\u00a0×\u00a052\u00a0m"),
         tuile("reserve", m2(V['R']['surface'], 0), "de réserve, avec une baie de livraison d'environ 2,6\u00a0m"),
-        tuile("vitrine", "22,5 m", "de linéaire de vitrine sur le parking, avec deux entrées clients"),
+        tuile("vitrine", "22,5 m", "de vitrine sur le parking ; deux entrées clients, trois issues de secours"),
         tuile("hauteur", "3,9 à 4,7 m", "de hauteur sous poutre ; 4,5 à 6 m sous plafond selon les zones"),
     ])
     carac = coches([
@@ -273,7 +311,9 @@ def page_local(n, tot):
         "d'aménagement.",
         f"Locaux annexes de {m2(ST_LOCAUX, 0)} : sas d'entrée, bureau avec escalier vers l'étage, locaux sociaux et "
         "sanitaires, local technique (TGBT), chaufferie et local déchets.",
-        "Deux entrées clients en façade et trois issues de secours.",
+        f"Extérieurs compris dans la location : cour de livraison de {m2(EXT['EXT1'])} devant la baie de la réserve "
+        f"et passage d'accès de {m2(EXT['EXT2'])}, avec clôture et portails ; {m2(TOTAL_EXT)} au total, non comptés "
+        "dans la surface du local.",
         "Niveaux complémentaires inclus, non comptés dans les surfaces : étage desservi par l'escalier du bureau, "
         "mezzanine (niveau +2,29 m) depuis la réserve, sous-sol par un escalier à accès extérieur.",
         "Plan présenté à l'état brut, hors aménagements de l'ancien exploitant ; hauteurs données à titre indicatif.",
@@ -285,7 +325,7 @@ def page_local(n, tot):
   <div class="surtitre">Descriptif</div>
   <h2>Une moyenne surface d'un seul tenant, en façade sur parking</h2>
   <p class="chapo">Ancienne moyenne surface alimentaire, le local se compose d'un plateau de vente régulier, d'une
-  réserve desservie par un accès livraison et de locaux annexes déjà cloisonnés. Un sous-sol, une mezzanine et un
+  réserve ouverte sur une cour de livraison et de locaux annexes déjà cloisonnés. Un sous-sol, une mezzanine et un
   étage, inclus dans la location, complètent l'ensemble.</p>
   <div class="tuiles">{tuiles}</div>
   <h3>Caractéristiques techniques</h3>
@@ -299,7 +339,7 @@ def page_local(n, tot):
   <div class="atouts">
     <div>{ico("vitrine")}<div><b>Cellule locomotive du centre</b><span>vitrine de 22,5 m et deux entrées sur le parking</span></div></div>
     <div>{ico("parking")}<div><b>Environ 130 places</b><span>de parking en surface, au pied du local</span></div></div>
-    <div>{ico("reserve")}<div><b>Accès livraison direct</b><span>réserve de {m2(V['R']['surface'], 0)} avec baie de livraison</span></div></div>
+    <div>{ico("reserve")}<div><b>Cour de livraison</b><span>de {m2(EXT['EXT1'], 0)} devant la baie de la réserve, accès par portail</span></div></div>
   </div>
   {pied(n, tot)}
 </section>"""
@@ -323,9 +363,10 @@ def page_situation(n, tot):
   de toute occupation. Siège de la communauté de communes Les Portes briardes entre villes et forêts, la commune est
   desservie par la N104 (Francilienne) et par le RER E.</p>
   <div class="tuiles trois">{tuiles}</div>
-  <figure class="masse"><img src="extrait_plan_de_masse.png" alt="Plan de masse du centre commercial">
-    <figcaption>Plan de masse du centre commercial (extrait du plan du géomètre-expert) : le local à louer, le parking
-    et les accès au centre.</figcaption></figure>
+  <figure class="masse"><div class="cadre-img"><img src="extrait_plan_de_masse.png" alt="Plan de masse du centre commercial">
+    {calque_plan_de_masse()}</div>
+    <figcaption>Plan de masse du centre commercial (extrait du plan du géomètre-expert) : le local à louer, sa cour de
+    livraison et son passage d'accès (en bronze), le parking et les accès au centre.</figcaption></figure>
   <div class="sources">Sources : Insee (recensement de la population 2022, Filosofi 2021) ; répertoire BANATIC
   (ministère de l'Intérieur) ; DiRIF et Région Île-de-France (trafic de la N104) ; temps de trajet indicatifs ; places
   de parking comptées sur le plan de masse du géomètre-expert.</div>
@@ -345,9 +386,12 @@ def page_conditions(opt, n, tot):
     else:
         rows.append(ligne("Désignation", lambda c: "Local commercial : " + E(c["contenu"].lower())
                           + " en rez-de-chaussée, avec sous-sol, mezzanine et étage"))
+    # options 2 et 3 : la cour et le passage seront rattachés à un lot d'après le tracé du bailleur
     rows.append(ligne("Surface", lambda c: f'<b>{m2(c["surface"])}</b> en rez-de-chaussée' + (
-        "" if plusieurs else '<br><span class="sec">sous-sol, mezzanine et étage inclus sans supplément de loyer, '
-                             'non comptés dans cette surface</span>')))
+        "" if plusieurs else
+        f', plus <b>{m2(TOTAL_EXT)}</b> extérieurs<br><span class="sec">cour de livraison de {m2(EXT["EXT1"])} et '
+        f'passage d\'accès de {m2(EXT["EXT2"])} ; sous-sol, mezzanine et étage inclus sans supplément de loyer, '
+        'non comptés dans ces surfaces</span>')))
     rows.append(ligne("Loyer", lambda c: f'<b>{eur(loyer(c["surface"]))} HT HC par an</b>, soit {nb(LOYER_M2)}\u00a0€/m²/an<br>'
                       f'<span class="sec">{eur(loyer(c["surface"]) / 12)} HT HC par mois · TVA en sus</span>'))
     rows.append(ligne("Taxe foncière", lambda c: f'Environ {eur(c["surface"] * TF_M2, 100)} par an '
@@ -401,9 +445,9 @@ def page_conditions(opt, n, tot):
     <div><h3>{ico("feuille", "puce")}Diagnostics et obligations</h3><ul>{reglementaire}</ul></div>
     <div><h3>{ico("document", "puce")}Documents sur demande</h3><ul>{documents}</ul></div>
   </div>
-  <div class="encadre note">Montants hors taxes. Taxe foncière et charges : estimations établies d'après les derniers
-  montants connus, régularisées chaque année sur justificatifs. Surfaces établies d'après plan, à confirmer par un
-  relevé.</div>
+  <div class="encadre note">Montants hors taxes. Taxe foncière et charges : estimations d'après les derniers montants
+  connus, régularisées chaque année. Surfaces d'après plan, à confirmer par un relevé ; extérieurs d'après le plan du
+  géomètre-expert, limites non bornées.</div>
   {pied(n, tot)}
 </section>"""
 
