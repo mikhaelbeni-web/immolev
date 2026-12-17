@@ -26,27 +26,29 @@ options 2 et 3 sont générés avec le même modèle que l'option 1.
 
 ## Dossier de location (`dossiers/`)
 
-PDF de six pages (A4, sauf le plan en A3) :
+PDF de cinq pages (A4, sauf le plan en A3) :
 
 1. couverture sur fond ardoise : aperçu du plan, surface, loyer, parking, disponibilité et type de bail ;
 2. descriptif : chiffres clés illustrés (plateau, réserve, vitrine, hauteurs), caractéristiques techniques, activités
    envisageables, atouts ;
-3. surfaces : barre de répartition plateau / réserve / locaux annexes, puis tableau détaillé L1 à L12 ;
-4. plan A3 vectoriel à l'échelle 1:250 (`plan_dossier/Plan_local_dossier.pdf`) ;
-5. situation et accès sur fond ardoise : chiffres de la commune et de l'intercommunalité, accès, extrait du plan de masse ;
-6. conditions financières, diagnostics et obligations, documents disponibles sur demande.
+3. plan A3 vectoriel à l'échelle 1:250 (`plan_dossier/Plan_local_dossier.pdf`), dont le cartouche porte le tableau
+   détaillé des surfaces (L1 à L12) ;
+4. situation et accès sur fond ardoise : chiffres de la commune et de l'intercommunalité, accès, extrait du plan de masse ;
+5. conditions financières, diagnostics et obligations, documents disponibles sur demande.
+
+Le dossier n'a plus de page dédiée aux surfaces : le tableau du cartouche du plan suffit, à la demande du bailleur.
 
 Rédaction destinée aux agents et aux preneurs : vocabulaire de la commercialisation (plateau de vente, linéaire de
-vitrine, locaux sociaux, provision pour charges…), surfaces arrondies au m² dans le texte et au dixième dans les
-tableaux, aucune mention des outils de production (le générateur refuse d'écrire un dossier qui en contiendrait).
+vitrine, locaux sociaux, provision pour charges…), surfaces arrondies au m² dans le texte et au dixième dans le
+tableau des conditions et sur le plan, aucune mention des outils de production (le générateur refuse d'écrire un
+dossier qui en contiendrait).
 Le loyer est calculé sur la surface affichée, arrondie à 0,1 m² : 2 427,5 m² × 200 € = 485 500 € HT HC par an, pour
-que le calcul se vérifie à la lecture. Les désignations des locaux (`DESIGNATIONS`) sont celles du cartouche du plan.
+que le calcul se vérifie à la lecture.
 
 Mise en page reprise de la charte du dossier de vente Tourelles : ardoise `#1E2B2F`, crème `#F2F3EF`, bronze `#B8925A`,
-vert `#2F5D50` ; titres et chiffres en Fraunces, texte en Public Sans. Les trois volumes du local ont leurs propres couleurs,
-plus soutenues que la charte pour rester distinctes à l'œil comme pour un lecteur daltonien (palette contrôlée avec un
-validateur de lisibilité) : plateau vert `#1E7F5C`, réserve bronze `#C08A3C`, locaux annexes bleu `#2D6DA8`. Les mêmes
-couleurs, éclaircies, teintent le plan.
+vert `#2F5D50` ; titres et chiffres en Fraunces, texte en Public Sans. Sur le plan, les trois volumes du local sont
+teintés en vert clair (plateau), bronze clair (réserve) et bleu clair (locaux annexes), éclaircis d'une palette
+contrôlée pour rester distincte à l'œil comme pour un lecteur daltonien.
 
 Paramètres en tête de `generer_dossier_location.py` :
 

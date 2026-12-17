@@ -35,16 +35,6 @@ ST_LOCAUX = sum(v["surface"] for v in LOCAUX)
 PLAN = os.path.join(ICI, "plan_dossier", "Plan_local_dossier.pdf")            # plan A3 CADCraft aux couleurs du dossier
 APERCU = os.path.join(ICI, "plan_dossier", "apercu_plan_dossier.png")         # son aperçu PNG (image de couverture)
 
-# Désignations commerciales des volumes : tableau des surfaces du dossier, identiques au cartouche du plan du dossier
-# (textes remplacés par construire_plan_dossier_cadcraft.sh ; main() vérifie la concordance).
-DESIGNATIONS = {
-    "P": "Plateau de vente", "R": "Réserve", "L1": "Sas d'entrée", "L2": "Bureau et escalier vers l'étage",
-    "L3": "Local technique (TGBT)", "L4": "Escalier vers sous-sol (accès extérieur)",
-    "L5": "Réserve annexe, accès extérieur", "L6": "Dégagement plateau / réserve",
-    "L7": "Local social (ancien vestiaire)", "L8": "Local social (ancien vestiaire)", "L9": "Local sanitaire",
-    "L10": "Local sanitaire", "L11": "Local déchets", "L12": "Chaufferie",
-}
-
 OPTIONS = {
     1: {
         "titre": "Local entier, pour un seul preneur",
@@ -57,9 +47,6 @@ OPTIONS = {
 }
 
 # ------------------------------------------------------------------ charte
-# Couleurs des volumes (barre des surfaces et teintes du plan) : vert, bronze et bleu de la charte, assez saturés pour
-# rester distincts, y compris pour un lecteur daltonien (palette vérifiée sur le fond crème).
-C_PLATEAU, C_RESERVE, C_LOCAUX = "#1E7F5C", "#C08A3C", "#2D6DA8"
 POLICES = ("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700"
            "&family=Public+Sans:wght@400;500;600;700&display=block")
 
@@ -141,7 +128,6 @@ p { margin: 0 0 2.4mm; }
 .chapo { font-size: 10.4pt; line-height: 1.5; color: var(--texte2); }
 .fonce .chapo { color: var(--sur-fonce); }
 .gris { color: var(--note); font-weight: 400; }
-.n { text-align: right; white-space: nowrap; }
 
 /* couverture */
 .couverture { padding: 15mm 17mm 20mm; }
@@ -192,25 +178,8 @@ ul.coches li { display: flex; gap: 2.6mm; margin: 0 0 2.9mm; }
 .atouts b { display: block; font-family: "Fraunces", Georgia, serif; font-weight: 400; font-size: 12pt; line-height: 1.15; color: var(--creme); }
 .atouts span:not(.pastille) { display: block; font-size: 8.1pt; color: var(--sur-fonce); margin-top: 1.2mm; line-height: 1.35; }
 
-/* barre des surfaces */
-.barre { display: flex; gap: .6mm; height: 12mm; margin: 6mm 0 3.5mm; }
-.barre div { height: 100%; display: flex; align-items: center; padding-left: 2.6mm; font-size: 8.6pt; font-weight: 700; }
-.barre div:last-child { border-radius: 0 1.1mm 1.1mm 0; }
-.legende-barre { display: flex; flex-wrap: wrap; gap: 2mm 7mm; font-size: 8.8pt; color: var(--texte2); margin-bottom: 9mm; }
-.legende-barre b { color: var(--ardoise); }
-.legende-barre i, .rep i { display: inline-block; width: 3mm; height: 3mm; border-radius: .7mm; margin-right: 1.8mm; vertical-align: -.35mm; }
-
 /* tableaux */
 table { border-collapse: collapse; width: 100%; }
-.surfaces { font-size: 9.3pt; }
-.surfaces th { text-align: left; font-size: 7.4pt; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
-               color: var(--note); padding: 0 2.5mm 2mm; border-bottom: .35mm solid var(--ardoise); }
-.surfaces th.n { text-align: right; }
-.surfaces td { padding: 2.4mm 2.5mm; border-bottom: .2mm solid #D9DED8; }
-.surfaces tr.fort td { font-weight: 700; }
-.surfaces tr.sous td { background: var(--panneau); font-weight: 600; }
-.surfaces tr.total td { background: var(--ardoise); color: var(--creme); font-weight: 700; font-size: 10pt; border-bottom: 0; padding: 2.4mm 2.5mm; }
-.rep { font-weight: 600; white-space: nowrap; }
 .note { font-size: 7.9pt; color: var(--note); margin-top: 3mm; line-height: 1.45; }
 
 /* plan de masse et sources */
@@ -331,38 +300,6 @@ def page_local(n, tot):
   {pied(n, tot)}
 </section>"""
 
-def page_surfaces(n, tot):
-    couleur = lambda rep: C_PLATEAU if rep == "P" else C_RESERVE if rep == "R" else C_LOCAUX
-    lignes = []
-    for v in S["volumes"]:
-        fort = ' class="fort"' if v["repere"] in ("P", "R") else ""
-        lignes.append(f'<tr{fort}><td class="rep"><i style="background:{couleur(v["repere"])}"></i>{v["repere"]}</td>'
-                      f'<td>{E(DESIGNATIONS[v["repere"]])}</td><td class="n">{m2(v["surface"])}</td></tr>')
-    lignes.append(f'<tr class="sous"><td></td><td>Sous-total des locaux annexes</td><td class="n">{m2(ST_LOCAUX)}</td></tr>')
-    lignes.append(f'<tr class="total"><td></td><td>Surface totale</td><td class="n">{m2(TOTAL)}</td></tr>')
-    parts = [("Plateau de vente", V["P"]["surface"], C_PLATEAU, "#fff"), ("Réserve", V["R"]["surface"], C_RESERVE, "#1E2B2F"),
-             ("Locaux annexes", ST_LOCAUX, C_LOCAUX, "#fff")]
-    segs = "".join(f'<div style="flex:{s:.2f} 1 0;background:{c};color:{t}">'
-                   f'{nb(100 * s / TOTAL) + " %" if s / TOTAL > .1 else ""}</div>' for _, s, c, t in parts)
-    leg = "".join(f'<span><i style="background:{c}"></i><b>{nom}</b> · {m2(s, 0)} · {nb(100 * s / TOTAL, 1)} %</span>'
-                  for nom, s, c, _ in parts)
-    e1, e2 = (m2(h["surface"]) for h in S["hors_projet"][:2])
-    return f"""
-<section class="page">
-  <div class="surtitre">Surfaces</div>
-  <h2>Répartition des {m2(TOTAL, 0)}</h2>
-  <div class="barre">{segs}</div>
-  <div class="legende-barre">{leg}</div>
-  <table class="surfaces">
-    <tr><th style="width:19mm">Repère</th><th>Désignation</th><th class="n">Surface</th></tr>
-    {''.join(lignes)}
-  </table>
-  <p class="note">Surfaces indicatives au nu intérieur des murs, établies d'après plan, poteaux non déduits, à confirmer
-  par un relevé avant la signature du bail. Ne sont pas compris : les deux emprises repérées au plan ({e1} et {e2}),
-  la cour de livraison, le passage extérieur, le sous-sol, la mezzanine et l'étage. Plan détaillé en page suivante.</p>
-  {pied(n, tot)}
-</section>"""
-
 def page_situation(n, tot):
     tuiles = "".join([
         tuile("habitants", "21 000", "habitants à Ozoir-la-Ferrière (Insee, 2022 : 20 969)"),
@@ -465,12 +402,12 @@ def page_conditions(opt, n, tot):
 def main():
     num = int(sys.argv[1]) if len(sys.argv) > 1 else 1
     opt = dict(OPTIONS[num]); opt["numero"] = num
-    tot = 6                                       # 5 pages de texte + le plan A3, inséré en 4e position
+    tot = 5                                       # 4 pages de texte + le plan A3, inséré en 3e position
     tmp = tempfile.mkdtemp(prefix="dossier_")
     img = image_couverture(tmp)
     shutil.copy(os.path.join(ICI, "donnees", "extrait_plan_de_masse.png"), tmp)
-    corps = (page_couverture(opt, img, 1, tot) + page_local(2, tot) + page_surfaces(3, tot)
-             + page_situation(5, tot) + page_conditions(opt, 6, tot))
+    corps = (page_couverture(opt, img, 1, tot) + page_local(2, tot)
+             + page_situation(4, tot) + page_conditions(opt, 5, tot))
     corps = insecables(corps)
     doc_html = (f'<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Dossier de location – option {num}</title>'
                 f'<link rel="stylesheet" href="{POLICES}"><style>{CSS}</style></head><body>{corps}</body></html>')
@@ -479,17 +416,15 @@ def main():
     texte_pdf = os.path.join(tmp, "texte.pdf")
     subprocess.run(["node", os.path.join(ICI, "html_vers_pdf.js"), h, texte_pdf], check=True)
     texte = pymupdf.open(texte_pdf)
-    assert texte.page_count == 5, f"{texte.page_count} pages de texte au lieu de 5 : une page déborde"
+    assert texte.page_count == 4, f"{texte.page_count} pages de texte au lieu de 4 : une page déborde"
     plan = pymupdf.open(opt["plan"])
     texte_plan = plan[0].get_text()
     assert "cadcraft" not in texte_plan.lower() and "projet" not in texte_plan.lower(), \
         "plan du dossier non adapté : relancer construire_plan_dossier_cadcraft.sh"
-    absentes = sorted({d for d in DESIGNATIONS.values() if d not in texte_plan})
-    assert not absentes, f"désignations absentes du cartouche du plan : {absentes}"
     out = pymupdf.open()
-    out.insert_pdf(texte, from_page=0, to_page=2)
+    out.insert_pdf(texte, from_page=0, to_page=1)
     out.insert_pdf(plan)
-    out.insert_pdf(texte, from_page=3, to_page=4)
+    out.insert_pdf(texte, from_page=2, to_page=3)
     out.set_metadata({"title": "Local commercial à louer – Ozoir-la-Ferrière (77)", "subject": "Dossier de location",
                       "creator": "", "producer": ""})
     assert "cadcraft" not in "".join(p.get_text() for p in out).lower(), "mention du logiciel dans le dossier"
