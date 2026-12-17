@@ -20,6 +20,7 @@ LOYER_ANNUEL = 420_000  # € HT HC par an pour le local entier, loyer demandé 
 TF_M2 = 23.476          # €/m²/an : taxe foncière + TEOM (avis 2025), quote-part du grand local répartie à la surface
 CHARGES_M2 = 7.878      # €/m²/an : charges 2024 imputées au grand local (hors taxe foncière, hors travaux exceptionnels)
 DEPOT_MOIS = 3          # dépôt de garantie, en mois de loyer HT HC
+DROIT_ENTREE = 0        # € HT, droit d'entrée (pas-de-porte) demandé au preneur ; 0 = aucun
 BAIL = "Bail commercial de 9 ans (3/6/9), articles L.145-1 et suivants du code de commerce"
 BAIL_COURT = "bail commercial 3/6/9"
 DISPONIBILITE = "Immédiate"
@@ -256,7 +257,7 @@ def page_couverture(opt, img, n, tot):
     <div><div class="chiffre">130</div><div class="lib">places de parking environ, au pied du local</div></div>
   </div>
   <div class="etiquettes"><span>{E(dispo_courte())}</span><span>{E(BAIL_COURT[0].upper() + BAIL_COURT[1:])}</span>
-    <span>Vitrine de 22,5 m sur parking</span></div>
+    <span>Vitrine de 22,5 m sur parking</span>{"<span>Sans droit d'entrée</span>" if DROIT_ENTREE == 0 else ""}</div>
   {pied(n, tot)}
 </section>"""
 
@@ -358,6 +359,8 @@ def page_conditions(opt, n, tot):
                       'de stationnement</span>'))
     rows.append(ligne("Dépôt de garantie", lambda c: f'{DEPOT_MOIS} mois de loyer HT HC, soit '
                       f'{eur(loyer(c["surface"]) * DEPOT_MOIS / 12)}'))
+    rows.append(ligne("Droit d'entrée", lambda c: "Néant : location pure, bail neuf" if DROIT_ENTREE == 0
+                      else f"{eur(DROIT_ENTREE)} HT"))
     rows.append(ligne("Indexation", lambda c: "Annuelle, sur l'indice des loyers commerciaux (ILC)"))
     rows.append(ligne("Bail", lambda c: E(BAIL)))
     rows.append(ligne("Disponibilité", lambda c: E(dispo_longue())))

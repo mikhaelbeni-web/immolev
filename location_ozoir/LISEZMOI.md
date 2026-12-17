@@ -63,6 +63,7 @@ Paramètres en tête de `generer_dossier_location.py` :
 | `TF_M2` | 23,476 €/m²/an | taxe foncière + TEOM 2025 : quote-part du grand local, répartie à la surface (2 427,48 m²) |
 | `CHARGES_M2` | 7,878 €/m²/an | charges 2024 imputées au grand local, hors taxe foncière et hors travaux exceptionnels |
 | `DEPOT_MOIS` | 3 | dépôt de garantie, en mois de loyer HT HC |
+| `DROIT_ENTREE` | 0 € | aucun droit d'entrée (pas-de-porte) : « Sans droit d'entrée » en couverture, « Néant » dans les conditions |
 | `BAIL` | « Bail commercial de 9 ans (3/6/9), articles L.145-1 et suivants du code de commerce » | choisi par le bailleur |
 | `DISPONIBILITE` | « Immédiate » | à confirmer par le bailleur |
 | `DPE` | « nouveau diagnostic à venir » | à remplacer par la classe énergie dès que le nouveau DPE est établi |
